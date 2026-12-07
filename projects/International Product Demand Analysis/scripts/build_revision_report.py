@@ -50,7 +50,7 @@ def read_study(dataset):
     required.append('association_operational')
     required.append('greedy_comparisons')
     tables={name:read_table(directory,name,manifest) for name in required}
-    for name in ['duplicate_sensitivity','semantic_sensitivity']:
+    for name in ['duplicate_sensitivity','semantic_sensitivity','assortment_diversity']:
         tables[name]=read_table(directory,name,manifest)
     quality=json.loads((directory/'data_quality.json').read_text(encoding='utf-8'))
     summary=json.loads((directory/'global_summary.json').read_text(encoding='utf-8'))
@@ -132,7 +132,8 @@ def appendix(study,output):
            'strategy_availability','policy_regret','method_runtime','cold_start','community_diagnostics',
            'association_evaluation','association_stability','similarity_stability','personalized_evaluation',
            'duplicate_sensitivity','semantic_sensitivity','history_gain_summary','policy_comparisons',
-           'budget_availability','availability_coverage','history_common_curves','association_operational','greedy_comparisons']
+           'budget_availability','availability_coverage','history_common_curves','association_operational','greedy_comparisons',
+           'assortment_diversity']
     lines=[f"# Technical appendix: {study['dataset']}",'',
         'All tables derive from this dataset only. Undefined values are not zeros. Filters below select representative displays; full artifacts retain all rows.',
         '', 'Source manifest SHA-256: `'+checksum(study['directory']/'manifest.json')+'`.',
@@ -210,9 +211,17 @@ def combined(studies):
                 'Evidence-aware gain pp':100*(scores['policy_shrinkage']-scores['global']),
                 'Global greedy gain pp':100*(scores['greedy_global']-scores['global'])})
     history_rows=[]
+    stability=[]
     for study in studies:
         curves=study['tables']['history_common_curves']
         if len(curves):
+            comparison=curves[curves.grid_span.eq('50,100,200')].pivot(
+                index='n',columns='method',values='mean_seed_std_pp')
+            if {'local','hybrid'}<=set(comparison):
+                comparison=comparison[['local','hybrid']].dropna()
+                if len(comparison):
+                    lower=int(comparison.hybrid.lt(comparison.local).sum())
+                    stability.append(f"{study['dataset']}: hybrid has lower mean seed standard deviation than local in {lower} of {len(comparison)} shared sizes")
             selected=curves[curves.grid_span.eq('50,100,200')&curves.n.isin([50,200])]
             for r in selected.itertuples():
                 history_rows.append({'Dataset':study['dataset'],'Retained orders':int(r.n),'Strategy':r.method,
@@ -309,6 +318,8 @@ The complete local-history grids retain five sizes and ten seeds. Sampling varia
 The following controlled-history comparison holds market/origin composition fixed across 50, 100 and 200 orders. Mean seed standard deviation measures sensitivity to the retained historical sample, not a confidence interval. Full five-size common cohorts and the exact included markets appear in the appendix; only markets feasible at every displayed size contribute.
 
 {md(pd.DataFrame(history_rows))}
+
+{'; '.join(stability) if stability else 'No shared-size seed-variation comparison is defined.'}. This addresses H4 as sensitivity to retained history within the fixed cohort, rather than a universal sample-size threshold or a guarantee of better future coverage.
 
 ## Implications and limits
 
