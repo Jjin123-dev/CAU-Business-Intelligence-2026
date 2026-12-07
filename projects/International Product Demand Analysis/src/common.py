@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,5 +54,10 @@ def ratio(a, b):
 def save_table(path: Path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     df = rows if isinstance(rows, pd.DataFrame) else pd.DataFrame(rows)
-    df.to_parquet(path, index=False)
+    temporary = path.with_name(path.name+'.'+uuid.uuid4().hex+'.tmp')
+    try:
+        df.to_parquet(temporary, index=False)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
     return df

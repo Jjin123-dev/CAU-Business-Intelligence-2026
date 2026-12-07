@@ -19,7 +19,8 @@ from src.evaluation.uncertainty import paired_bootstrap
 from src.recommendations.models import Hybrid, MarketModel, hybrid_candidates
 from src.strategy.selection import adequate_support, choose_hybrid, choose_strategy
 
-METHODS = ['global','local','hybrid','behavioral','transfer','greedy_global','greedy_local']
+METHODS = ['global','local','hybrid','behavioral','transfer','greedy_global','greedy_local',
+           'similarity_product','similarity_category','global_no_uk']
 
 
 def source_identity():
@@ -32,7 +33,11 @@ def fit(history, cutoff, origin_id, config, catalog='all', measure='orders', cac
         row_hash=hashlib.sha256(pd.util.hash_pandas_object(history,index=False).to_numpy().tobytes()).hexdigest()
         dataset=str(history.dataset_id.iloc[0]) if len(history) else 'empty'
         snapshot=ROOT/'data/processed'/f'{dataset}.parquet'
-        key = digest([source_identity(), str(cutoff),origin_id,config,catalog,measure,row_hash,
+        model_sources = {p:checksum(ROOT/p) for p in ['src/recommendations/models.py','src/analytics/demand.py','src/common.py']}
+        categories=ROOT/'data/processed'/f'{dataset}_categories.parquet'
+        if categories.exists():
+            model_sources['category_mapping']=checksum(categories)
+        key = digest([model_sources, str(cutoff),origin_id,config,catalog,measure,row_hash,
                       checksum(snapshot) if snapshot.exists() else 'fixture'])
         path = ROOT/'results/cache'/f'{key}.pickle'
         if path.exists():
@@ -145,6 +150,13 @@ def freeze(dataset,origin_list):
         'base_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'test_results_opened':False,'human_approval':'Not asserted; technical execution authorized by project request',
         'robustness_protocol':'All configured scenarios and local-history cells use the same validation/refit algorithm; settings selected without test outcomes.'}
+    provenance=out/'provenance.json'
+    if provenance.exists():
+        p=json.loads(provenance.read_text(encoding='utf-8'))
+        protocol['preprocessing_fingerprint']=digest({key:p.get(key) for key in ['sha256','archive_sha256','file_checksums','preprocessing_id','canonical_sha256','query_sha256']})
+    categories=ROOT/'data/processed'/f'{dataset}_categories.parquet'
+    if categories.exists():
+        protocol['category_mapping_checksum']=checksum(categories)
     json_write(out/'protocol.json',protocol)
     print('Frozen protocol',digest(protocol),flush=True)
     return protocol
@@ -159,6 +171,14 @@ def check_frozen(dataset):
         raise ValueError('Canonical dataset differs from frozen snapshot')
     if protocol.get('effective_source_files',protocol['source_files']) != source_identity():
         raise ValueError('Analytical source differs from frozen protocol; document corrections and explicitly refreeze before rerunning')
+    if 'category_mapping_checksum' in protocol:
+        if checksum(ROOT/'data/processed'/f'{dataset}_categories.parquet')!=protocol['category_mapping_checksum']:
+            raise ValueError('Historical category mapping differs from frozen inputs')
+    if 'preprocessing_fingerprint' in protocol:
+        p=json.loads((out/'provenance.json').read_text(encoding='utf-8'))
+        fingerprint=digest({key:p.get(key) for key in ['sha256','archive_sha256','file_checksums','preprocessing_id','canonical_sha256','query_sha256']})
+        if protocol['preprocessing_fingerprint']!=fingerprint:
+            raise ValueError('Raw-source or preprocessing provenance differs from frozen inputs')
     for name,value in protocol['validation_artifacts'].items():
         if checksum(out/name)!=value:
             raise ValueError('Frozen validation evidence has changed')
@@ -169,6 +189,13 @@ def evaluate_market(model,target,origin,selections,experiment='primary',countrie
                     customer_weighted=False,details=True):
     meta = metadata(model,origin,experiment)
     selections = selections.set_index('country')
+    # Every target market enters the operational comparison, even if unseen.
+    for c in sorted(set(target.country)-set(selections.index)):
+        row = selections.iloc[0].to_dict()
+        row.update(selected_method='global',actual_method='global',reason='Unseen historical market; global fallback',
+                   validation_orders=0,month1_orders=0,month2_orders=0,
+                   eligibility=json.dumps({'global':True,'local':False,'hybrid':False,'behavioral':False}))
+        selections.loc[c]=row
     frozen = {c:json.loads(row.eligibility) for c,row in selections.iterrows()}
     countries = countries if countries is not None else selections.index.tolist()
     evaluations,recommendations,records,diagnostics,selection_rows = [],[],[],[],[]
@@ -310,17 +337,18 @@ def build_uncertainty(dataset):
     records = pd.read_parquet(ROOT/'results/private'/dataset/'records.parquet')
     records = records[(records.k==10)&(records.experiment_id=='primary')]
     global_r = records[records.method=='global'][['origin_id','order_id','hit']].rename(columns={'hit':'global_hit'})
-    paired = records[records.method.isin(['local','hybrid','behavioral','policy'])].merge(
+    paired = records[records.method.isin(['local','hybrid','behavioral','policy','transfer','greedy_global','greedy_local',
+        'similarity_product','similarity_category','global_no_uk'])].merge(
         global_r,on=['origin_id','order_id'],validate='many_to_one')
     paired['difference'] = paired.hit.astype(float)-paired.global_hit.astype(float)
     rows = []
     for (origin,country,method),g in paired.groupby(['origin_id','country','method']):
         rows.append({'dataset_id':dataset,'origin_id':origin,'country':country,'method':method,
             **paired_bootstrap(g,config['robustness']['bootstrap_replicates'],config['seed'])})
-    policy = paired[paired.method=='policy']
-    for aggregation in ('micro','macro'):
-        rows.append({'dataset_id':dataset,'origin_id':'POOLED','country':'ALL','method':'policy',
-            **paired_bootstrap(policy,config['robustness']['bootstrap_replicates'],config['seed'],aggregation)})
+    for method,g in paired.groupby('method'):
+        for aggregation in ('micro','macro'):
+            rows.append({'dataset_id':dataset,'origin_id':'POOLED','country':'ALL','method':method,
+                **paired_bootstrap(g,config['robustness']['bootstrap_replicates'],config['seed'],aggregation)})
     save_table(ROOT/'results'/dataset/'uncertainty.parquet',rows)
 
 

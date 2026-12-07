@@ -18,6 +18,12 @@ def paired_bootstrap(records, replicates=1000, seed=42, aggregation='micro'):
     # The same multinomial cluster multiplicities weight both paired methods.
     count = np.bincount(inv,minlength=n)
     delta = np.bincount(inv,weights=diff,minlength=n)
+    per_market = []
+    if aggregation == 'macro':
+        for country in records.country.unique():
+            mask = records.country.to_numpy()==country
+            per_market.append((np.bincount(inv[mask],weights=diff[mask],minlength=n),
+                               np.bincount(inv[mask],minlength=n)))
     values = []
     for _ in range(replicates):
         w = rng.multinomial(n,np.full(n,1/n))
@@ -25,10 +31,7 @@ def paired_bootstrap(records, replicates=1000, seed=42, aggregation='micro'):
             values.append(ratio(np.dot(w,delta),np.dot(w,count)))
         else:
             per_country = []
-            for country in records.country.unique():
-                mask = records.country.to_numpy()==country
-                cc = np.bincount(inv[mask],minlength=n)
-                dd = np.bincount(inv[mask],weights=diff[mask],minlength=n)
+            for dd,cc in per_market:
                 per_country.append(ratio(w@dd,w@cc))
             values.append(np.nanmean(per_country) if np.isfinite(per_country).any() else np.nan)
     valid = np.asarray(values)[np.isfinite(values)]

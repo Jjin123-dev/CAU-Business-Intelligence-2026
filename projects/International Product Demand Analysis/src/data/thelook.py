@@ -11,18 +11,19 @@ from src.data.preprocessing import canonicalize, identifier
 SOURCE = 'bigquery-public-data.thelook_ecommerce'
 REQUIRED = {
     'users': {'id', 'country'},
-    'orders': {'order_id', 'user_id', 'created_at', 'status', 'num_of_item'},
-    'order_items': {'id', 'order_id', 'user_id', 'product_id', 'sale_price', 'status'},
-    'products': {'id', 'name'},
+    'orders': {'order_id', 'user_id', 'created_at', 'delivered_at', 'status', 'num_of_item'},
+    'order_items': {'id', 'order_id', 'user_id', 'product_id', 'sale_price', 'status', 'created_at', 'delivered_at'},
+    'products': {'id', 'name', 'category'},
 }
 EXPECTED_TYPES = {
     'users': {'id': {'INTEGER', 'STRING'}, 'country': {'STRING'}},
     'orders': {'order_id': {'INTEGER', 'STRING'}, 'user_id': {'INTEGER', 'STRING'},
-               'created_at': {'TIMESTAMP'}, 'status': {'STRING'}, 'num_of_item': {'INTEGER'}},
+               'created_at': {'TIMESTAMP'}, 'delivered_at': {'TIMESTAMP'}, 'status': {'STRING'}, 'num_of_item': {'INTEGER'}},
     'order_items': {'id': {'INTEGER', 'STRING'}, 'order_id': {'INTEGER', 'STRING'},
                     'user_id': {'INTEGER', 'STRING'}, 'product_id': {'INTEGER', 'STRING'},
-                    'sale_price': {'FLOAT', 'FLOAT64', 'NUMERIC', 'BIGNUMERIC'}, 'status': {'STRING'}},
-    'products': {'id': {'INTEGER', 'STRING'}, 'name': {'STRING'}},
+                    'sale_price': {'FLOAT', 'FLOAT64', 'NUMERIC', 'BIGNUMERIC'}, 'status': {'STRING'},
+                    'created_at': {'TIMESTAMP'}, 'delivered_at': {'TIMESTAMP'}},
+    'products': {'id': {'INTEGER', 'STRING'}, 'name': {'STRING'}, 'category': {'STRING'}},
 }
 QUERY_PATH = Path(__file__).with_name('thelook_snapshot.sql')
 QUERY = QUERY_PATH.read_text(encoding='utf-8')
@@ -71,7 +72,7 @@ def clean_thelook(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         'dataset_id': 'thelook', 'source_lines': len(raw), 'canonical_lines': len(frame),
         'orders': int(frame.order_id.nunique()), 'customers': int(frame.customer_id.nunique()),
         'first_purchase': str(frame.order_datetime.min()), 'last_purchase': str(frame.order_datetime.max()),
-        'positive_complete_purchase_definition': "orders.status = 'Complete', all order_items status Complete and strictly positive sale_price; one unit per order_item.",
+        'positive_complete_purchase_definition': 'Gross fully delivered baskets, dated when every item and delivery is observable; later returns retained, final status not used for selection.',
         'duplicate_policy': 'Source item IDs must be unique; equal canonical merchandise lines are genuine separate item units and are retained.',
         'time_convention': 'UTC, stored timezone-naive after explicit UTC conversion.',
         'synthetic_behavior': True, 'is_fixture': False,
@@ -168,6 +169,8 @@ def prepare_thelook(start: str, end: str, *, project: str | None = None,
         frame, quality = clean_thelook(raw)
         target = ROOT / 'data/processed/thelook.parquet'
         save_table(target, frame)
+        if 'category' in raw:
+            save_table(ROOT/'data/processed/thelook_categories.parquet', raw[['product_id','category']].drop_duplicates('product_id'))
         origin_rows, coverage = relative_origins(frame, coverage_start=start, coverage_end=end)
         snapshot = ROOT / 'data/raw/thelook/snapshot.parquet'
         save_table(snapshot, raw)

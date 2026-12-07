@@ -30,7 +30,7 @@ def canonicalize(frame: pd.DataFrame) -> pd.DataFrame:
     return output
 
 
-def clean_uci(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def clean_uci(raw: pd.DataFrame, *, deduplicate=True) -> tuple[pd.DataFrame, dict]:
     """Clean both source sheets together and retain valid anonymous purchases.
 
     Exact duplicates use the original eight fields, independent of worksheet.
@@ -45,14 +45,16 @@ def clean_uci(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     source = raw[UCI_COLUMNS].copy()
     quality = {'dataset_id': 'uci', 'raw_lines': len(source), 'source_columns': UCI_COLUMNS}
     duplicate = source.duplicated(keep='first')
-    quality['exact_duplicate_lines_removed'] = int(duplicate.sum())
-    quality['duplicate_policy'] = 'Drop exact duplicate original eight-field rows across and within both sheets, keeping the first occurrence.'
+    quality['exact_duplicate_lines_detected'] = int(duplicate.sum())
+    quality['exact_duplicate_lines_removed'] = int(duplicate.sum()) if deduplicate else 0
+    quality['duplicate_policy'] = ('Drop exact duplicate original eight-field rows across and within both sheets, keeping the first occurrence.'
+        if deduplicate else 'Retain identical original lines as a sensitivity; their commercial origin is not identifiable.')
     if '_source_sheet' in raw:
         quality['duplicates_by_sheet'] = raw.loc[duplicate, '_source_sheet'].value_counts().to_dict()
         within_sheet = raw.duplicated(['_source_sheet'] + UCI_COLUMNS, keep='first')
         quality['within_sheet_duplicate_lines_removed'] = int(within_sheet.sum())
         quality['cross_sheet_duplicate_lines_removed'] = int((duplicate & ~within_sheet).sum())
-    source = source.loc[~duplicate].copy()
+    source = source.loc[~duplicate].copy() if deduplicate else source.copy()
     source['Invoice'] = identifier(source.Invoice).str.upper()
     source['StockCode'] = identifier(source.StockCode).str.upper()
     source['Customer ID'] = identifier(source['Customer ID'])
@@ -155,6 +157,9 @@ def prepare_uci(expected_sha256: str | None = None, *, excel_engine: str | None 
                                        'dtypes': {k: str(v) for k, v in sheet.dtypes.items()}} for name, sheet in sheets.items()}
     combined = pd.concat([sheet.assign(_source_sheet=name) for name, sheet in sheets.items()], ignore_index=True)
     frame, quality = clean_uci(combined)
+    retained, retained_quality = clean_uci(combined, deduplicate=False)
+    save_table(ROOT/'data/processed/uci_keep_duplicates.parquet',retained)
+    json_write(ROOT/'results/uci/duplicate_quality.json',retained_quality)
     print(f'Validated {len(frame):,} canonical purchase lines; writing Parquet.', flush=True)
     target = ROOT / 'data/processed/uci.parquet'
     save_table(target, frame)

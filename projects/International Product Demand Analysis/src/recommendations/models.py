@@ -18,7 +18,7 @@ from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.preprocessing import normalize
 from threadpoolctl import threadpool_limits
 
-from src.common import digest, settings
+from src.common import ROOT, digest, settings
 from src.analytics.demand import product_names
 
 
@@ -122,6 +122,7 @@ class MarketModel:
             shape=(len(self.customers), len(self.products)))
         self.personal_scores = {}
         self.greedy_cache = {}
+        self.transfer_cache = {}
         self.community_reason = 'Community fitting not requested'
         self.community_diagnostics = []
         self.community_products = []
@@ -157,6 +158,47 @@ class MarketModel:
     def hybrid(self, country, h: Hybrid):
         w = h.weight(self.count(country))
         return w * self.local(country) + (1 - w) * self.global_score
+
+    @cached_property
+    def category_map(self):
+        path = ROOT/'data/processed'/f'{self.dataset_id}_categories.parquet'
+        return pd.read_parquet(path).set_index('product_id').category.to_dict() if path.exists() else {}
+
+    def continuous_transfer(self, country, category=False):
+        """Equal-donor Hellinger similarity; support shrinkage limits sparse noise."""
+        key = (country,category)
+        if key in self.transfer_cache:
+            return self.transfer_cache[key]
+        if not self.count(country):
+            return self.global_score, 'global', 'Unseen market: no historical similarity representation', []
+        if category and not self.category_map:
+            return self.global_score, 'global', 'No verified product category mapping for this dataset', []
+        def representation(c):
+            values = self.local_counts[c].astype(float)
+            if category:
+                groups = pd.Series(values).groupby([self.category_map.get(p,'Unclassified') for p in self.products]).sum()
+                values = groups.to_numpy()
+            values = np.sqrt(values/max(values.sum(),1))
+            return values
+        query = representation(country)
+        candidates = []
+        for donor in self.countries:
+            if donor == country or self.count(donor) < self.config['transfer']['min_orders']:
+                continue
+            similarity = float(np.dot(query, representation(donor)))
+            reliability = self.count(donor)/(self.count(donor)+50)
+            if similarity > 0:
+                candidates.append((similarity*reliability, donor, similarity))
+        candidates.sort(key=lambda row:(-row[0],row[1]))
+        selected = candidates[:self.config['transfer']['neighbors']]
+        if not selected:
+            return self.global_score, 'global', 'No supported positive-similarity historical donor', []
+        scores = sum(weight*self.local(donor) for weight,donor,_ in selected)/sum(row[0] for row in selected)
+        weight = self.count(country)/(self.count(country)+200)
+        scores = weight*self.local(country)+(1-weight)*scores
+        result = scores, 'similarity_category' if category else 'similarity_product', '', selected
+        self.transfer_cache[key] = result
+        return result
 
     def available(self, country, method, frozen=None):
         e = (frozen if frozen is not None else self.eligibility).get(country, {})
@@ -246,6 +288,8 @@ class MarketModel:
         return q * community + (1 - q) * self.hybrid(country, h), community, q
 
     def transfer(self, country, h):
+        if not self.count(country):
+            return self.global_score, 'global', 'Unseen market: no historical transfer representation'
         local = self.local(country)
         norm = np.linalg.norm(local)
         neighbors = []
@@ -319,6 +363,14 @@ class MarketModel:
             scores, community, q = self.behavioral(country, h, customer_weighted)
         elif actual == 'transfer':
             scores, actual, reason = self.transfer(country, h)
+        elif actual in ('similarity_product','similarity_category'):
+            scores, actual, reason, _ = self.continuous_transfer(country, actual=='similarity_category')
+        elif actual == 'global_no_uk':
+            non_uk = self.orders.country.to_numpy() != 'United Kingdom'
+            if non_uk.any():
+                scores = np.asarray(self.matrix[non_uk].sum(axis=0)).ravel()/non_uk.sum()
+            else:
+                actual, reason = 'global', 'No non-UK historical orders; original global fallback'
         if actual in ('greedy_global', 'greedy_local'):
             idx, gains = self.greedy(country if actual == 'greedy_local' else None, k)
             scores = np.zeros(len(self.products))
@@ -326,8 +378,9 @@ class MarketModel:
                 scores[i] = g
         else:
             idx = [int(i) for i in sorted_indices(scores, self.products) if scores[i] > 0][:k]
+            fill_score = scores if actual=='global_no_uk' else glob
             idx.extend(int(i) for i in self.global_rank
-                       if i not in idx and glob[i] > 0 and len(idx) < k)
+                       if i not in idx and fill_score[i] > 0 and len(idx) < k)
             idx = idx[:k]
         if actual!='global' and len(idx) and not any(scores[i]>0 for i in idx):
             actual, reason = 'global', 'No positive method scores in the historical candidate catalog; global popularity fallback'

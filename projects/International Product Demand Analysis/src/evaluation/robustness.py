@@ -112,11 +112,19 @@ def _local_task(task):
     return result
 
 
+def local_run_identity(protocol, config, origin_list):
+    """Resolved settings and effective implementation, not an obsolete base hash."""
+    return digest({'canonical':protocol['source_checksum'], 'config':config,
+        'source':protocol.get('effective_source_files',protocol['source_files']),
+        'origins':origin_list, 'validation':protocol['validation_artifacts'],
+        'pipeline_version':2, 'preprocessing':protocol.get('preprocessing_fingerprint')})
+
+
 def run_local_history(data,origin_list,dataset='uci',workers=None):
     protocol = check_frozen(dataset)
     config = settings()
     out = ROOT/'results/private'/dataset/'history_availability_checkpoint.parquet'
-    run_id = digest([protocol['source_checksum'],protocol['config_id'],protocol['source_files']])
+    run_id = local_run_identity(protocol,config,origin_list)
     rows = []
     completed = set()
     if out.exists():

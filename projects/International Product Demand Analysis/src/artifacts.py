@@ -16,6 +16,11 @@ SCHEMA_VERSION = 1
 IDENTITIES = ('dataset_id', 'origin_id', 'catalog_id', 'config_id')
 
 
+def pipeline_identity():
+    return digest({p.relative_to(ROOT).as_posix():checksum(p)
+                   for p in sorted((ROOT/'src').rglob('*.py'))})
+
+
 class ArtifactError(ValueError):
     """An artifact is unavailable, incompatible, or has changed since publication."""
 
@@ -111,6 +116,8 @@ def build_manifest(
         'source_checksum': source_checksum,
         'fixture': bool(fixture),
         'generated_at': now(),
+        'pipeline_version': 2,
+        'pipeline_fingerprint': pipeline_identity(),
         'origins': origins,
         'files': {},
     }
@@ -157,6 +164,8 @@ def load_manifest(
         raise ArtifactError('Artifacts were generated with a different configuration.')
     if not manifest['source_checksum']:
         raise ArtifactError('The source snapshot checksum is missing.')
+    if manifest.get('pipeline_fingerprint') != pipeline_identity():
+        raise ArtifactError('Analytical implementation changed; regenerate and publish the current pipeline artifacts.')
     for name, entry in manifest['files'].items():
         artifact = _safe_file(directory, entry['path'])
         if not artifact.is_file():
