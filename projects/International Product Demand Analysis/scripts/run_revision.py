@@ -22,6 +22,16 @@ def support_band(n):
     return 'unseen' if n==0 else ('limited (<50)' if n<50 else ('50–199' if n<200 else ('200–999' if n<1000 else '1000+')))
 
 
+def availability_flags(evaluation):
+    """Applicability follows the requested prefix, including partial fills."""
+    policy=evaluation.method.isin(['policy','policy_shrinkage','policy_mean'])
+    available=evaluation.actual_method.eq(evaluation.method)|policy
+    fallback=evaluation.fallback_count.fillna(0).gt(0)|~available
+    direct=available&~fallback&evaluation.actual_k.fillna(evaluation.k).ge(evaluation.k)
+    return pd.DataFrame({'method_available':available,'fallback_activated':fallback,
+                         'strict_direct':direct},index=evaluation.index)
+
+
 def summarize_market_metrics(evaluation):
     """Pool each market first, then equal-weight markets; never resample demand."""
     groups = ['dataset_id','scope','method','k','metric']
@@ -266,8 +276,8 @@ def finish_revision(all_records,full,availability,dataset,out,protocol,config):
     save_table(out/'revision_uncertainty.parquet',intervals)
     # Direct applicability is reported alongside operational fallback, not as a
     # replacement for its common-denominator comparison.
-    direct=full.merge(availability[['origin_id','country','method','directly_applicable']],on=['origin_id','country','method'],how='left',validate='many_to_one')
-    direct=direct[direct.directly_applicable.eq(True)]
+    direct=full.join(availability_flags(full))
+    direct=direct[direct.strict_direct].assign(directly_applicable=True)
     save_table(out/'direct_evaluation.parquet',direct)
     json_write(out/'revision_protocol.json',{'dataset_id':dataset,'generated_at':now(),
         'base_protocol_checksum':checksum(out/'protocol.json'),'source_checksum':protocol['source_checksum'],

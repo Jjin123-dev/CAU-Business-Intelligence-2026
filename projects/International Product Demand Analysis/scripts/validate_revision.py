@@ -9,6 +9,7 @@ import pandas as pd
 
 from src.common import ROOT,checksum,json_write,now,save_table
 from src.evaluation.uncertainty import paired_bootstrap
+from scripts.run_revision import availability_flags
 
 
 def validate(dataset):
@@ -23,10 +24,9 @@ def validate(dataset):
             evaluation.loc[index,'actual_k']=min(row.k,sizes[(row.origin_id,row.country,row.method)])
         save_table(directory/'revision_evaluation.parquet',evaluation)
     availability=evaluation[(evaluation.metric=='hit_rate')&evaluation.method.ne('oracle_hindsight')].copy()
-    policy=availability.method.isin(['policy','policy_shrinkage','policy_mean'])
-    availability['method_available']=availability.actual_method.eq(availability.method)|policy
-    availability['fallback_activated']=availability.fallback_count.fillna(0).gt(0)|~availability.method_available
-    availability['strict_direct']=availability.method_available&~availability.fallback_activated&availability.actual_k.fillna(availability.k).ge(availability.k)
+    availability=availability.join(availability_flags(availability))
+    direct=evaluation.join(availability_flags(evaluation))
+    save_table(directory/'direct_evaluation.parquet',direct[direct.strict_direct].assign(directly_applicable=True))
     columns=['dataset_id','origin_id','country','method','k','historical_orders','support_band',
         'evaluation_order_count','actual_method','actual_k','fallback_count','method_available','fallback_activated','strict_direct']
     save_table(directory/'budget_availability.parquet',availability[columns])
@@ -153,6 +153,8 @@ def validate(dataset):
                         'interpretation':'Distribution shift after retaining identical valid source lines; binary baskets unchanged.'})
         save_table(directory/'duplicate_demand_shift.parquet',shifts)
     receipt={'dataset_id':dataset,'verified_at':now(),'status':'passed','manual_market_method_checks':len(checks),
+        'direct_applicability_uses_requested_budget':True,
+        'availability_implementation_sha256':checksum(ROOT/'scripts/run_revision.py'),
         'all_operational_denominators_match_canonical_orders':True,'micro_and_macro_recomputed':True,
         'evaluation_sha256':checksum(directory/'revision_evaluation.parquet'),
         'recommendations_sha256':checksum(directory/'revision_recommendations.parquet')}

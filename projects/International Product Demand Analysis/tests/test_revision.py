@@ -205,6 +205,17 @@ def test_checkpoint_compatibility_requires_the_exact_audited_source():
     assert local_run_identity(protocol,{},[])!=expected
 
 
+def test_direct_applicability_uses_requested_prefix_and_policy_action():
+    from scripts.run_revision import availability_flags
+    rows=pd.DataFrame({'method':['local','local','policy_shrinkage','local','global'],
+        'actual_method':['local','local','global','global','global'],
+        'k':[5,20,10,10,20],'actual_k':[5,20,10,10,10],
+        'fallback_count':[0,7,0,10,0]})
+    flags=availability_flags(rows)
+    assert flags.strict_direct.tolist()==[True,False,True,False,False]
+    assert flags.fallback_activated.tolist()==[False,True,False,True,False]
+
+
 def test_non_uk_global_does_not_fill_with_uk_only_products():
     frame=transactions([['A']]*100+[['B']]*2,countries=['United Kingdom']*100+['X']*2)
     model=MarketModel(frame,'2020-02-01',fit_community=False)
