@@ -56,13 +56,22 @@ def complements(model, anchor, country, k, global_index, local_index=None, metho
         result = []
         n_rules = 0
     if method in ('local_rules','local_popularity'):
-        for i in sorted_indices(model.local(country),model.products):
+        if not hasattr(model,'_complement_rankings'):
+            model._complement_rankings={}
+        if country not in model._complement_rankings:
+            model._complement_rankings[country]=sorted_indices(model.local(country),model.products)
+        local=model.local(country)
+        for i in model._complement_rankings[country]:
+            if len(result)>=k:
+                break
             p = str(model.products[i])
-            if len(result) < k and p != anchor and p not in result and model.local(country)[i] > 0:
+            if p != anchor and p not in result and local[i] > 0:
                 result.append(p)
     for i in model.global_rank:
+        if len(result)>=k:
+            break
         p = str(model.products[i])
-        if len(result) < k and p != anchor and p not in result:
+        if p != anchor and p not in result:
             result.append(p)
     return result, {'fallback_count':len(result)-n_rules if 'rules' in method else 0,
                     'global_fallback':use_global}
@@ -81,12 +90,16 @@ def evaluate_associations(model,target,countries):
         eligible_baskets = [(o,b,sorted(b & model.catalog)) for o,b in baskets.items()
                             if len(b) >= 2 and b & model.catalog]
         methods = ['global_rules','global_popularity','local_rules','local_popularity']
+        prediction_cache={}
         for method in methods:
             hits,recalls,falls,anchors,global_falls = [],[],0,0,0
             for _,basket,aa in eligible_baskets:
                 bh,br = [],[]
                 for anchor in aa:
-                    products,meta = complements(model,anchor,country,model.config['associations']['k'],gi,li,method)
+                    key=(method,anchor)
+                    if key not in prediction_cache:
+                        prediction_cache[key]=complements(model,anchor,country,model.config['associations']['k'],gi,li,method)
+                    products,meta = prediction_cache[key]
                     target_items = basket-{anchor}
                     found = len(set(products)&target_items)
                     bh.append(float(found > 0))

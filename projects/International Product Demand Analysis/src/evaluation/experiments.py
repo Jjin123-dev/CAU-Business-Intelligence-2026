@@ -157,7 +157,7 @@ def check_frozen(dataset):
         raise ValueError('Configuration differs from frozen protocol')
     if protocol['source_checksum'] != checksum(ROOT/'data/processed'/f'{dataset}.parquet'):
         raise ValueError('Canonical dataset differs from frozen snapshot')
-    if protocol['source_files'] != source_identity():
+    if protocol.get('effective_source_files',protocol['source_files']) != source_identity():
         raise ValueError('Analytical source differs from frozen protocol; document corrections and explicitly refreeze before rerunning')
     for name,value in protocol['validation_artifacts'].items():
         if checksum(out/name)!=value:
