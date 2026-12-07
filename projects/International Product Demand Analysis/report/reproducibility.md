@@ -1,27 +1,62 @@
-# Reproducibility summary
+# Reproducibility evidence
 
-Python 3.12.10 on Windows; pinned packages are recorded in the requirements files.
+Final suite: **168 passed**, zero failures, errors or skips (53.54 seconds).
 
-Final automated suite: **121 passed**, no failures, errors or skips; 19.55 seconds.
+Checks also passed for Ruff, compilation and installed dependency consistency. Python 3.12.10.
 
-| Executed command | Exit code | Runtime (seconds) |
-| --- | --- | --- |
-| `python -m scripts.prepare_data --dataset uci` | 0 | 88.694 |
-| `python -m scripts.run_analysis --dataset uci` | 0 | 32.228 |
-| `python -m scripts.run_evaluation --dataset uci --phase validate` | 0 | 665.907 |
-| `python -m scripts.run_evaluation --dataset uci --phase freeze` | 0 | 0.106 |
-| `python -m scripts.run_evaluation --dataset uci --phase test` | 0 | 760.177 |
-| `python -m scripts.run_evaluation --dataset uci --phase robustness` | 0 | 1166.889 |
-| `python -m scripts.run_evaluation --dataset uci --phase local-history --workers 3` | 0 | 4925.385 |
+| Dataset | Executed command | Exit | Runtime seconds |
+| --- | --- | --- | --- |
+| uci | `python -m scripts.prepare_data --dataset uci` | 0 | 57.79 |
+| uci | `python -m scripts.run_analysis --dataset uci` | 0 | 14.50 |
+| uci | `python -m scripts.run_evaluation --dataset uci --phase validate` | 0 | 47.08 |
+| uci | `python -m scripts.run_evaluation --dataset uci --phase freeze` | 0 | 0.08 |
+| uci | `python -m scripts.run_evaluation --dataset uci --phase test` | 0 | 785.03 |
+| uci | `python -m scripts.run_revision --dataset uci` | 0 | 1026.73 |
+| uci | `python -m scripts.run_evaluation --dataset uci --phase robustness` | 0 | 1942.82 |
+| uci | `python -m scripts.run_evaluation --dataset uci --phase local-history --workers 2` | 0 | 6196.58 |
+| uci | `python -m scripts.run_revision --dataset uci --uncertainty-only` | 0 | 181.63 |
+| uci | `python -m scripts.association_fallbacks --dataset uci` | 0 | 67.55 |
+| uci | `python -m scripts.benchmark_methods --dataset uci` | 0 | 241.47 |
+| thelook | `python -m scripts.prepare_data --dataset thelook --local-source <local-source>` | 0 | 49.34 |
+| thelook | `python -m scripts.run_analysis --dataset thelook` | 0 | 3.53 |
+| thelook | `python -m scripts.run_evaluation --dataset thelook --phase validate` | 0 | 48.82 |
+| thelook | `python -m scripts.run_evaluation --dataset thelook --phase freeze` | 0 | 0.08 |
+| thelook | `python -m scripts.run_evaluation --dataset thelook --phase test` | 0 | 644.34 |
+| thelook | `python -m scripts.run_revision --dataset thelook` | 0 | 700.43 |
+| thelook | `python -m scripts.run_evaluation --dataset thelook --phase robustness` | 0 | 2576.87 |
+| thelook | `python -m scripts.run_evaluation --dataset thelook --phase local-history --workers 5` | 0 | 3441.16 |
+| thelook | `python -m scripts.semantic_sensitivity` | 0 | 61.94 |
+| thelook | `python -m scripts.run_revision --dataset thelook --uncertainty-only` | 0 | 265.12 |
+| thelook | `python -m scripts.association_fallbacks --dataset thelook` | 0 | 6.74 |
+| thelook | `python -m scripts.benchmark_methods --dataset thelook` | 0 | 245.01 |
+| thelook | `python -m scripts.audit_thelook_snapshot` | 0 | 6.63 |
 
-All three primary origins completed at K=5,10,20. Local-history cells: 640 completed and 5610 infeasible. Every feasible group retains all ten configured seeds.
+Test warnings: 14; categories: PyparsingDeprecationWarning. Full diagnostic logs remain project-local under `results/private/`.
 
-Manual basket check: 19 hit orders / 46 target orders = 0.41304348. The stored metric and exported assortment agree with their source artifacts. Representative hybrid refitting reproduced its product order and scores.
+## Complete configured grids
 
-The UI module tests use actual artifacts. Browser export/capture evidence is in `report/screenshots/`. The video receipt records actual frame decoding and screenshot provenance. See `corrections.md` for the output-equivalent execution correction.
+**uci**: three primary origins, budgets 5/10/20, 39 robustness configurations; 640 feasible history cells completed and 5610 infeasible cells explicitly recorded. Every expected market/origin/size/seed combination was checked against the canonical training population.
 
-TheLook: blocked — Your default credentials were not found. To set up Application Default Credentials, see https://cloud.google.com/docs/authentication/external/set-up-adc for more information.
+Independent revised-policy set-intersection checks: 18. Original policy check: 19 / 46 baskets. Micro/macro totals, exported scores and representative hybrid replay also agree.
 
-Canonical dataset SHA-256: `4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa`. Original archive checksums and worksheet structure are in `results/uci/provenance.json`. No raw purchases, private evaluation records or credentials are committed.
+Canonical SHA-256: `4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa`.
 
-Professor confirmation, individual academic review and course submission remain human responsibilities.
+**thelook**: three primary origins, budgets 5/10/20, 39 robustness configurations; 1300 feasible history cells completed and 600 infeasible cells explicitly recorded. Every expected market/origin/size/seed combination was checked against the canonical training population.
+
+Independent revised-policy set-intersection checks: 18. Original policy check: 0 / 126 baskets. Micro/macro totals, exported scores and representative hybrid replay also agree.
+
+Canonical SHA-256: `bc6bae13cb35ba41099a66b3df04221f518d87a490f4d7c9cae11d98bac9beaa`.
+
+## Interpretation and provenance
+
+Both datasets were acquired, prepared, analyzed and evaluated independently. TheLook uses the supplied local Kaggle archive without authentication or billing. Its archive/CSV checksums, schemas and relationship audits are retained. Synthetic findings do not establish independent commercial replication.
+
+The revised UCI study was motivated by known earlier results. Original and effective analytical hashes remain in each frozen protocol. Output-equivalent performance corrections and stopped attempts are disclosed; weights, seeds, policy settings and targets were not chosen from test outcomes.
+
+Runtime receipts describe individual invocations. A resumed local-history command does not include elapsed time from earlier compatible invocations. Private checkpoints preserve all completed cells.
+
+Browser exports and actual application captures are under `report/screenshots/`; each video receipt records source hashes and decoded-frame verification. Eight notebooks contain executed outputs. Raw purchases, individual historical profiles, credentials and fitted caches are not committed.
+
+The isolated project check command is `python -m scripts.check_project`; shared repository-level CI workflows were not modified.
+
+Notebook commands also emitted four Jupyter kernel-cleanup warnings per dataset: "Parent appears to have exited, shutting down." Both commands exited 0; all eight notebooks retain executed cells without error outputs.

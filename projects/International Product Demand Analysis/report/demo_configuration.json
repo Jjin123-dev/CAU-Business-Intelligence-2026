@@ -4,6 +4,7 @@
   "market_a": "France",
   "market_b": "EIRE",
   "k": 10,
-  "selection_rule": "Observed validation choices; illustrative storytelling only",
+  "selection_rule": "Evidence-aware validation choices; illustrative storytelling only",
+  "method": "policy_shrinkage",
   "actual_video_recorded": true
 }

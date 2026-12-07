@@ -1,6 +1,6 @@
 # Merchandising demonstration and recording workflow
 
-Use the verified `uci` artifacts and historical origin **UCI-3**. This is a demonstration of historical decisions, not a current inventory recommendation. The contrasting markets below are selected after observing the results for storytelling; the evaluation cohort and protocol remain unchanged.
+Use the verified `uci` artifacts and historical origin **UCI-3**. This demonstrates historical decisions, not current inventory recommendations. The markets illustrate actual validation choices or differing historical support; they do not change the evaluation cohort.
 
 ## Preparation
 

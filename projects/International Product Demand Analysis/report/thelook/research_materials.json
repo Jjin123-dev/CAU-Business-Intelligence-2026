@@ -1,0 +1,34 @@
+{
+  "dataset_id": "thelook",
+  "generated_at": "2026-12-07T10:58:34.934937+00:00",
+  "source_manifest_sha256": "0599a87df54aa7c1dcd608a6aa80671c59dd6a429b775ef28cea37aabbd7406f",
+  "insights": {
+    "country_origin_pairs": 37,
+    "observed_markets": 14,
+    "origin_count": 3,
+    "global_country_origin_mean": 0.0002717970359359533,
+    "positive_local_pairs": 4,
+    "negative_local_pairs": 3,
+    "defined_local_pairs": 37,
+    "policy_frequencies": {
+      "global": 39
+    },
+    "largest_local_gain": {
+      "country": "Belgium",
+      "origin_id": "THELOOK-1",
+      "gain_pp": 4.166666666666666
+    },
+    "smallest_local_gain": {
+      "country": "Germany",
+      "origin_id": "THELOOK-2",
+      "gain_pp": -0.641025641025641
+    },
+    "community_selected_fits": 3,
+    "community_silhouette_min": 0.023564119769975897,
+    "community_silhouette_max": 0.027229255275359143,
+    "community_mean_ari_min": 0.00012368283328523247
+  },
+  "notebooks_executed": true,
+  "actual_video_recorded": true,
+  "source_python": "3.12.10"
+}

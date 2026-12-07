@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-07T10:58:43.502549+00:00",
+  "datasets": {
+    "uci": {
+      "manifest_sha256": "1d72075a492fa81c9ec766c58fb746281003be54b89ce8823bbe3a66f9a7922b",
+      "source_checksum": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa"
+    },
+    "thelook": {
+      "manifest_sha256": "0599a87df54aa7c1dcd608a6aa80671c59dd6a429b775ef28cea37aabbd7406f",
+      "source_checksum": "bc6bae13cb35ba41099a66b3df04221f518d87a490f4d7c9cae11d98bac9beaa"
+    }
+  },
+  "report_sha256": "1fe459c4b576af725c702ec9bd5c96660dd9eef1b7640d9d58ee1636a8232ec1",
+  "slides_sha256": "9d59e3e97042e4821e9f0d8e0f1f9959d47e83b5bbcfb372d0930fbdc32737cd"
+}
