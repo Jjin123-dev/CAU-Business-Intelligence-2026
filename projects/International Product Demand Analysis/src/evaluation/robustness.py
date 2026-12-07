@@ -124,8 +124,13 @@ def _local_task(task):
 
 def local_run_identity(protocol, config, origin_list):
     """Resolved settings and effective implementation, not an obsolete base hash."""
+    irrelevant={'src/evaluation/uncertainty.py','src/evaluation/personalized.py',
+        'src/strategy/shrinkage.py','src/analytics/associations.py','src/artifacts.py',
+        'src/data/local_thelook.py','src/data/thelook.py','src/data/download.py','src/data/preprocessing.py'}
+    sources={name:value for name,value in protocol.get('effective_source_files',protocol['source_files']).items()
+             if name not in irrelevant and not name.startswith('config/')}
     return digest({'canonical':protocol['source_checksum'], 'config':config,
-        'source':protocol.get('effective_source_files',protocol['source_files']),
+        'source':sources,
         'origins':origin_list, 'validation':protocol['validation_artifacts'],
         'pipeline_version':2, 'preprocessing':protocol.get('preprocessing_fingerprint')})
 

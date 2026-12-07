@@ -178,6 +178,9 @@ def test_effective_checkpoint_dependencies_and_overrides():
     changed=deepcopy(protocol)
     changed['unrelated_report_text']='edit'
     assert local_run_identity(changed,config,periods)==first
+    changed['effective_source_files']['src/evaluation/uncertainty.py']='reporting-only-change'
+    changed['effective_source_files']['src/evaluation/personalized.py']='separate-task-change'
+    assert local_run_identity(changed,config,periods)==first
 
 
 def test_unseen_market_all_strategies_have_explicit_fallback():
