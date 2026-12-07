@@ -152,6 +152,16 @@ def test_customer_bootstrap_keeps_orders_dependent():
     assert result['difference']==0 and result['lower']==-1 and result['upper']==1
 
 
+def test_macro_bootstrap_never_drops_a_market_to_define_its_mean():
+    records=pd.DataFrame({'order_id':['a','b'],'customer_id':['one','two'],
+        'country':['X','Y'],'difference':[1.,-1.]})
+    result=paired_bootstrap(records,1000,42,'macro')
+    assert result['difference']==0
+    assert result['valid_replicates']<950
+    assert np.isnan(result['lower']) and np.isnan(result['upper'])
+    assert result['minimum_market_clusters']==1 and result['low_support']
+
+
 def test_effective_checkpoint_dependencies_and_overrides():
     protocol={'source_checksum':'raw1','source_files':{'m':'old'},'effective_source_files':{'m':'new'},
         'validation_artifacts':{'v':'fixed'},'preprocessing_fingerprint':'prep'}

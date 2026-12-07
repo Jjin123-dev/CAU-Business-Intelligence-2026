@@ -351,7 +351,9 @@ def build_uncertainty(dataset):
         for aggregation in ('micro','macro'):
             rows.append({'dataset_id':dataset,'origin_id':'POOLED','country':'ALL','method':method,
                 **paired_bootstrap(g,config['robustness']['bootstrap_replicates'],config['seed'],aggregation)})
-    save_table(ROOT/'results'/dataset/'uncertainty.parquet',rows)
+    table=pd.DataFrame(rows)
+    table.loc[table.low_support,['lower','upper']]=np.nan
+    save_table(ROOT/'results'/dataset/'uncertainty.parquet',table)
 
 
 def historical_features(model):

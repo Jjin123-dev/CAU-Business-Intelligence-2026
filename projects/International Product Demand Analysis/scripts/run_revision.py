@@ -209,7 +209,7 @@ def revision(dataset):
     save_table(out/'revision_period_summary.parquet',pd.concat(period_summaries,ignore_index=True))
     # Opportunity cost on exactly the same market/period/K targets.
     upper=oracle[['origin_id','country','k','value']].rename(columns={'value':'oracle_value'})
-    regret=full[full.metric=='hit_rate'].merge(upper,on=['origin_id','country','k'],validate='many_to_one')
+    regret=full[(full.metric=='hit_rate') & full.method.isin(['global','local','hybrid','policy','policy_shrinkage','policy_mean'])].merge(upper,on=['origin_id','country','k'],validate='many_to_one')
     regret['regret_pp']=100*(regret.oracle_value-regret.value)
     save_table(out/'policy_regret.parquet',regret)
     availability=pd.DataFrame(availability)
@@ -221,21 +221,44 @@ def revision(dataset):
         save_table(out/'duplicate_sensitivity.parquet',duplicate_rows)
     all_records=pd.concat([records,*extra_records],ignore_index=True)
     save_table(private/'revision_records.parquet',all_records)
+    finish_revision(all_records,full,availability,dataset,out,protocol,config)
+
+
+def finish_revision(all_records,full,availability,dataset,out,protocol,config):
     baseline=all_records[all_records.method=='global'][['origin_id','order_id','k','hit']].rename(columns={'hit':'global_hit'})
     paired=all_records[all_records.method!='global'].merge(baseline,on=['origin_id','order_id','k'],validate='many_to_one')
     paired['difference']=paired.hit.astype(float)-paired.global_hit.astype(float)
-    paired=paired[paired.k==10]
+    paired=paired[(paired.k==10)|paired.method.isin(['greedy_global','greedy_local','policy_shrinkage'])]
     intervals=[]
-    for method,group in paired.groupby('method'):
+    for (method,k),group in paired.groupby(['method','k']):
         for scope, subset in [('all',group),('non_UK',group[group.country!='United Kingdom']),('UK',group[group.country=='United Kingdom'])]:
             if subset.empty:
                 continue
             for agg in ['micro','macro']:
-                intervals.append({'dataset_id':dataset,'method':method,'scope':scope,'k':10,'origin_id':'POOLED',
+                # Influence contributions preserve a customer's covariance across
+                # markets and origins for the simultaneous normal approximation.
+                d=subset.copy()
+                cluster=d.customer_id.astype('string').fillna('')
+                d['cluster']=np.where(cluster.ne(''),'customer:'+cluster,'anonymous:'+d.order_id.astype(str))
+                if agg=='micro':
+                    influence=(d.difference-d.difference.mean())/len(d)
+                else:
+                    counts=d.groupby('country').difference.transform('size')
+                    means=d.groupby('country').difference.transform('mean')
+                    influence=(d.difference-means)/(counts*d.country.nunique())
+                contributions=influence.groupby(d.cluster).sum()
+                nclusters=len(contributions)
+                se=np.sqrt(nclusters/(nclusters-1)*np.square(contributions).sum()) if nclusters>1 else np.nan
+                intervals.append({'dataset_id':dataset,'method':method,'scope':scope,'k':k,'origin_id':'POOLED',
+                    'cluster_robust_se':se,
                     **paired_bootstrap(subset,config['robustness']['bootstrap_replicates'],config['seed'],agg)})
     intervals=pd.DataFrame(intervals)
-    # Simultaneous exploratory family interval: conservative Bonferroni normal
-    # bound using cluster-robust SE; pointwise bootstrap intervals remain labeled.
+    from scipy.stats import norm
+    critical=norm.ppf(1-.05/(2*len(intervals)))
+    intervals['family_size']=len(intervals)
+    intervals['simultaneous_lower']=intervals.difference-critical*intervals.cluster_robust_se
+    intervals['simultaneous_upper']=intervals.difference+critical*intervals.cluster_robust_se
+    intervals.loc[intervals.low_support,['lower','upper','simultaneous_lower','simultaneous_upper']]=np.nan
     intervals['interval_note']='Pointwise paired customer-cluster bootstrap; exploratory family, no isolated significance claims'
     save_table(out/'revision_uncertainty.parquet',intervals)
     # Direct applicability is reported alongside operational fallback, not as a
@@ -249,18 +272,33 @@ def revision(dataset):
         'parameters_selected_from_test':False,'interpretation':'Revised, prespecified sensitivity analysis informed by earlier UCI findings; not untouched independent confirmation.',
         'oracle':'Best global/local/hybrid per test market/origin/K; unattainable hindsight upper bound',
         'duplicate_association_invariance':'Exact duplicate retention leaves binary order-product pairs unchanged; support/confidence/lift invariant when basket universe unchanged.',
-        'intervals':'Paired customer clusters across origins; anonymous order singletons; pointwise exploratory intervals.',
+        'intervals':'Paired customer clusters across origins; fixed market universe in macro replicates; sparse/undefined bounds withheld; pointwise exploratory intervals.',
+        'implementation_sha256':checksum(ROOT/'scripts/run_revision.py'),
         'unseen':'All target markets included operationally. Fully hidden-country history uses only other markets and their catalog.'})
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset',choices=['uci','thelook'],required=True)
+    parser.add_argument('--uncertainty-only',action='store_true',help='Recompute corrected intervals from fingerprinted complete paired records; rankings and targets remain fixed.')
     args=parser.parse_args()
     started=time.perf_counter()
-    receipt={'dataset_id':args.dataset,'command':f'python -m scripts.run_revision --dataset {args.dataset}', 'started_at':now()}
+    receipt={'dataset_id':args.dataset,'command':f'python -m scripts.run_revision --dataset {args.dataset}', 'started_at':now(),'implementation_sha256':checksum(ROOT/'scripts/run_revision.py')}
     try:
-        revision(args.dataset)
+        if args.uncertainty_only:
+            protocol=check_frozen(args.dataset)
+            out=ROOT/'results'/args.dataset
+            record_path=ROOT/'results/private'/args.dataset/'revision_records.parquet'
+            receipt['command']+=' --uncertainty-only'
+            receipt['upstream_records_sha256']=checksum(record_path)
+            all_records=pd.read_parquet(record_path)
+            full=pd.read_parquet(out/'revision_evaluation.parquet')
+            availability=pd.read_parquet(out/'strategy_availability.parquet')
+            finish_revision(all_records,full,availability,args.dataset,out,protocol,settings())
+            from src.evaluation.experiments import build_uncertainty
+            build_uncertainty(args.dataset)
+        else:
+            revision(args.dataset)
         receipt['exit_code']=0
     except Exception as exc:
         receipt.update(exit_code=1,error_type=type(exc).__name__,reason=str(exc))

@@ -347,6 +347,9 @@ class MarketModel:
         h = hybrid or Hybrid(parameter=self.config['hybrid']['default_tau'])
         actual, reason = method, ''
         local, glob = self.local(country), self.global_score
+        weight=h.weight(self.count(country))
+        hybrid_scores=weight*local+(1-weight)*glob
+        local_counts=self.local_counts.get(country,np.zeros(len(self.products)))
         community, q = np.zeros(len(self.products)), 0.0
         if method in ('local', 'hybrid', 'greedy_local') and not self.available(
                 country, 'local', frozen):
@@ -359,7 +362,7 @@ class MarketModel:
         if actual == 'local':
             scores = local
         elif actual == 'hybrid':
-            scores = self.hybrid(country, h)
+            scores = hybrid_scores
         elif actual == 'behavioral':
             scores, community, q = self.behavioral(country, h, customer_weighted)
         elif actual == 'transfer':
@@ -393,7 +396,7 @@ class MarketModel:
                 'country': country, 'method': method, 'product_id': self.products[i],
                 'product_name': self.names.get(self.products[i], self.products[i]),
                 'rank': rank, 'score': scores[i], 'historical_support': self.global_count[i],
-                'local_support': self.local_counts.get(country, np.zeros(len(self.products)))[i],
+                'local_support': local_counts[i],
                 'local_penetration': local[i], 'global_penetration': glob[i],
                 'local_lift': local[i] / glob[i] if glob[i] else float('nan'),
                 'historical_value': self.values.get(self.products[i], 0),
@@ -403,7 +406,7 @@ class MarketModel:
                                                else 'Global popularity fill') if fill else None),
                 'fallback': bool(reason or fill), 'shortfall': len(idx) < k,
                 'marginal_gain': gains[rank-1] if gains is not None else np.nan,
-                'community_score': community[i], 'hybrid_score': self.hybrid(country, h)[i],
+                'community_score': community[i], 'hybrid_score': hybrid_scores[i],
                 'q': q, 'hybrid_config': h.name, 'config_id': self.config_id})
         columns = ['dataset_id','origin_id','country','method','product_id','product_name','rank',
             'score','historical_support','local_support','local_penetration','global_penetration',
