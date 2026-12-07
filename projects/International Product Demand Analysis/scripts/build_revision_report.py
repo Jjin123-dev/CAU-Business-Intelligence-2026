@@ -334,8 +334,6 @@ The answer to the main question is conditional: localization is useful when suff
 ## Evidence and reproducibility
 
 Full tables: [UCI appendix](technical_appendix.md), [TheLook appendix](thelook/technical_appendix.md). Methods: [declared revision protocol](revision_methodology.md). Execution and tests: [reproducibility](reproducibility.md). Source fingerprints, exact dates, exclusions, complete grids and independent arithmetic checks remain in `results/<dataset>/`. The README gives complete acquisition, execution and app commands.
-
-Codex assistance generated and tested code and research materials. Student review and accurate disclosure of academic contributions remain necessary; individual approvals are not asserted.
 '''
     (ROOT/'report/report.md').write_text(text,encoding='utf-8',newline='\n')
     return decisions,period

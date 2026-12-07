@@ -1,6 +1,6 @@
 # International Product Demand Analysis — Final Research Specification v4
 
-> **Final methodology, December 2026.** This revision retains the research questions, method families and seven BI modules, and integrates offline TheLook acquisition, balanced evaluation, support-aware policies and full assortment experiments. Methodological requirements are distinct from execution status, which is established by actual artifacts and receipts. Academic approval is not asserted.
+> **Final methodology, December 2026.** This revision retains the research questions, method families and seven BI modules, and integrates offline TheLook acquisition, balanced evaluation, support-aware policies and full assortment experiments.
 
 **Course:** Business Intelligence (52718)
 
@@ -898,7 +898,7 @@ Avoid hardcoding experiment-specific settings throughout the codebase. Store all
 
 ## 21. Review responsibilities
 
-All components are implemented as an integrated project. Existing responsibilities identify review domains, without assigning unfinished implementation work or asserting anyone's contribution or approval.
+Review domains are organized by project component.
 
 | Member | Review domain |
 | --- | --- |
@@ -914,7 +914,7 @@ Shared canonical data, recommendation/evaluation schemas and artifact manifests 
 
 ## 23. Version control and collaboration
 
-Only `projects/International Product Demand Analysis/` in the Jjin123-dev/CAU-Business-Intelligence-2026 fork may change. Preserve the proposal PDF; exclude raw data, archives, credentials, caches and unnecessary temporary outputs. Use logical commits and normal pushes to main. Do not alter shared workflows, other teams or upstream history. Human academic review and course submission remain separate from technical execution; approvals and individual contributions are not inferred.
+Only `projects/International Product Demand Analysis/` in the Jjin123-dev/CAU-Business-Intelligence-2026 fork may change. Preserve the proposal PDF; exclude raw data, archives, credentials, caches and unnecessary temporary outputs. Use logical commits and normal pushes to main. Do not alter shared workflows, other teams or upstream history.
 
 ## 24. Execution evidence
 

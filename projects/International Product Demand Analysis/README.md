@@ -114,4 +114,4 @@ Use `report/demo_configuration.json` for the final demonstration markets and anc
 
 UCI: [Chen (2012), Online Retail II](https://doi.org/10.24432/C5CG6D), CC BY 4.0. TheLook: synthetic Google-origin data redistributed on the linked Kaggle page; archive/version provenance is qualified in its receipt. Product exposure, stock and merchandising actions are unobserved. Static country/category histories cannot be reconstructed. Three periods and customer clustering do not establish stable national preferences. Numerous exploratory comparisons require restrained interpretation.
 
-The proposal PDF remains unchanged. Review domains and commands are in `report/team_review.md`. Codex assistance generated and tested code and research materials; students remain responsible for understanding, independently checking and accurately disclosing their academic contributions.
+The proposal PDF remains unchanged. Component references and verification commands are in `report/team_review.md`.
