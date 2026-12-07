@@ -28,11 +28,11 @@ def paired_bootstrap(records, replicates=1000, seed=42, aggregation='micro'):
     for _ in range(replicates):
         w = rng.multinomial(n,np.full(n,1/n))
         if aggregation == 'micro':
-            values.append(ratio(np.dot(w,delta),np.dot(w,count)))
+            values.append(ratio(np.sum(w*delta),np.sum(w*count)))
         else:
             per_country = []
             for dd,cc in per_market:
-                per_country.append(ratio(w@dd,w@cc))
+                per_country.append(ratio(np.sum(w*dd),np.sum(w*cc)))
             values.append(np.nanmean(per_country) if np.isfinite(per_country).any() else np.nan)
     valid = np.asarray(values)[np.isfinite(values)]
     point = float(diff.mean()) if aggregation=='micro' else float(records.groupby('country').difference.mean().mean())
