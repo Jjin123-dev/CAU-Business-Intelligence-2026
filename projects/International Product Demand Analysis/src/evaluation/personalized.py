@@ -1,6 +1,4 @@
 """Separate repeat-purchase and novel-item personalized tasks."""
-import json
-
 import numpy as np
 import pandas as pd
 
@@ -33,7 +31,7 @@ def evaluate_personalized(model, target):
                     if not novel and k==10 and method=='collaborative' and meta['warm'] and len(examples)<100:
                         example = f'Example {len(examples)//max(len(products),1)+1}'
                         for rank,(p,score) in enumerate(zip(products,meta['scores']),1):
-                            examples.append({'example_id':example,'profile_products':json.dumps(sorted(profile)[:15]),
+                            examples.append({'example_id':example,
                                 'product_id':p,'product_name':model.names.get(p,p),'rank':rank,'score':score,
                                 'actual_method':meta['actual_method'],'fallback_reason':meta['fallback_reason']})
             d = pd.DataFrame(details)

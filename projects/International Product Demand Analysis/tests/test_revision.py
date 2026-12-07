@@ -247,6 +247,16 @@ def test_manifest_rejects_implementation_change(tmp_path,monkeypatch):
         artifacts.load_manifest(folder,allow_fixture=True)
 
 
+def test_personalized_public_examples_never_include_purchase_profiles():
+    from src.evaluation.personalized import evaluate_personalized
+    history=transactions([['A','B'],['A','C']]*30,customers=['one','two']*30)
+    model=MarketModel(history,'2020-02-01',fit_community=False)
+    target=transactions([['C'],['B']],customers=['one','two'],dates=['2020-02-02']*2)
+    metrics,examples=evaluate_personalized(model,target)
+    assert len(metrics) and len(examples)
+    assert not set(examples)&{'profile_products','customer_id','order_id'}
+
+
 def test_unseen_selection_does_not_copy_another_markets_validation_evidence():
     import json
     from src.common import settings
