@@ -328,6 +328,12 @@ def historical_features(model):
     """Market diagnostics available before the historical campaign begins."""
     rows = []
     reference = model.config['datasets'].get(model.dataset_id,{}).get('reference')
+    provenance_path=ROOT/'results'/model.dataset_id/'provenance.json'
+    if reference is None and provenance_path.exists():
+        provenance=json.loads(provenance_path.read_text(encoding='utf-8'))
+        reference=provenance.get('coverage',{}).get('reference_market')
+    if model.dataset_id=='thelook' and reference not in model.countries:
+        raise ValueError('TheLook requires its fixed initial-training reference market from snapshot provenance')
     if reference not in model.countries:
         reference = max(model.countries,key=lambda c:model.count(c)) if model.countries else None
     latest = model.history[model.history.order_datetime>=model.cutoff-pd.Timedelta(days=90)]

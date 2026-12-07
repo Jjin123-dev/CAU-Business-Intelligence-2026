@@ -76,3 +76,50 @@ def test_local_greedy_zero_gain_tail_follows_local_popularity():
     assert rec.product_id.tolist()==['A','B']
     assert rec.marginal_gain.tolist()==[1,0]
     assert rec.iloc[1].fallback_reason=='Local popularity fill'
+
+
+@pytest.mark.parametrize('tamper',['configuration','dataset','source','validation'])
+def test_frozen_protocol_rejects_changed_inputs(tmp_path,monkeypatch,tamper):
+    from src.common import checksum,digest,json_write
+    import src.evaluation.experiments as experiments
+    directory=tmp_path/'results/fixture'
+    source=tmp_path/'data/processed/fixture.parquet'
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b'isolated test fixture, not a research dataset')
+    directory.mkdir(parents=True)
+    validation=directory/'validation.parquet'
+    validation.write_bytes(b'fixed validation evidence')
+    config={'fixed_rule':1}
+    protocol={'config_id':digest(config),'source_checksum':checksum(source),
+        'source_files':{'src/method.py':'original'},'effective_source_files':{'src/method.py':'corrected'},
+        'validation_artifacts':{'validation.parquet':checksum(validation)}}
+    json_write(directory/'protocol.json',protocol)
+    monkeypatch.setattr(experiments,'ROOT',tmp_path)
+    monkeypatch.setattr(experiments,'settings',lambda:config)
+    monkeypatch.setattr(experiments,'source_identity',lambda:{'src/method.py':'corrected'})
+    assert experiments.check_frozen('fixture')['source_files']=={'src/method.py':'original'}
+    if tamper=='configuration':
+        config['fixed_rule']=2
+    elif tamper=='dataset':
+        source.write_bytes(b'changed fixture snapshot')
+    elif tamper=='source':
+        monkeypatch.setattr(experiments,'source_identity',lambda:{'src/method.py':'unrecorded edit'})
+    else:
+        validation.write_bytes(b'changed validation evidence')
+    with pytest.raises(ValueError):
+        experiments.check_frozen('fixture')
+
+
+def test_secondary_reference_market_stays_fixed_from_initial_snapshot(tmp_path,monkeypatch):
+    import src.evaluation.experiments as experiments
+    from src.common import json_write
+    # The later history is dominated by Y; the initial snapshot's reference X
+    # must remain the reference for explanatory market similarities.
+    frame=transactions([['A']]+[['B']]*60,countries=['X']+['Y']*60)
+    model=MarketModel(frame,'2020-02-01',fit_community=False)
+    monkeypatch.setattr(experiments,'ROOT',tmp_path)
+    json_write(tmp_path/'results/fixture/provenance.json',{
+        'dataset_id':'fixture','is_fixture':True,'coverage':{'reference_market':'X'}})
+    features=experiments.historical_features(model).set_index('country')
+    assert features.loc['X','reference_similarity']==1
+    assert features.loc['Y','reference_similarity']==0

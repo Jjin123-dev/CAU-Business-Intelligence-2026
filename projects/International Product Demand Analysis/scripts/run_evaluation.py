@@ -6,7 +6,7 @@ import time
 import pandas as pd
 
 from src.common import ROOT, json_write, now, origins
-from src.evaluation.experiments import freeze, run_tests, run_validation
+from src.evaluation.experiments import check_frozen, freeze, run_tests, run_validation
 from src.evaluation.robustness import run_local_history, run_robustness
 from src.evaluation.split import relative_origins
 
@@ -27,6 +27,10 @@ def main():
     phases = ['validate','freeze','test','robustness','local-history'] if args.phase=='all' else [args.phase]
     for phase in phases:
         step = time.perf_counter()
+        if phase in ('test','robustness','local-history'):
+            protocol=check_frozen(args.dataset)
+            if protocol['origins']!=configured:
+                raise ValueError('Chronological origins differ from the frozen protocol')
         if phase=='validate':
             run_validation(data,configured,args.dataset)
         elif phase=='freeze':
