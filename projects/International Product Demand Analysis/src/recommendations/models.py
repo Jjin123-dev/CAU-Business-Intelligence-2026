@@ -121,6 +121,7 @@ class MarketModel:
             (cp.customer_id.map(self.ci), cp.product_id.map(self.pi))),
             shape=(len(self.customers), len(self.products)))
         self.personal_scores = {}
+        self.personal_order_cache = {}
         self.greedy_cache = {}
         self.transfer_cache = {}
         self.community_reason = 'Community fitting not requested'
@@ -452,8 +453,15 @@ class MarketModel:
         allowed = np.ones(len(self.products), dtype=bool)
         if novel:
             allowed[profile] = False
-        positive=np.flatnonzero(allowed & (scores>0))
-        idx=positive[sorted_indices(scores[positive],self.products[positive])[:k]].tolist()
+        if not warm or method=='global' or actual=='global':
+            order=self.global_rank
+        else:
+            key=('collaborative',customer) if method=='collaborative' else ('local',country)
+            if key not in self.personal_order_cache:
+                positive=np.flatnonzero(scores>0)
+                self.personal_order_cache[key]=positive[sorted_indices(scores[positive],self.products[positive])]
+            order=self.personal_order_cache[key]
+        idx=order[allowed[order] & (scores[order]>0)][:k].tolist()
         fills = 0
         for i in self.global_rank:
             if len(idx) >= k:
