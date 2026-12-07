@@ -17,7 +17,7 @@
 | Frozen origin eligibility | Refit counts can update with permitted history, while test activity cannot create eligibility or change the selected strategy. |
 | Complete-order history restrictions | Omitted local orders are removed from global statistics, communities and catalogs as well as local methods. These are simulated information constraints, not causal interventions. |
 
-The one-percentage-point policy threshold and data-support requirements are operational assumptions, not measured financial break-even costs. Market associations are exploratory. Only completed configurations are interpreted; unavailable cells retain explicit reasons.
+The original policy's one-percentage-point threshold and data-support requirements are operational assumptions, not measured financial break-even costs. Market associations are exploratory. Only completed configurations are interpreted; unavailable cells retain explicit reasons.
 
 
 ## Revised analysis
