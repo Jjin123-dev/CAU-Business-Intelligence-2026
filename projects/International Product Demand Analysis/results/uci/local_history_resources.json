@@ -1,0 +1,28 @@
+{
+  "requested_workers": 3,
+  "actual_workers": 3,
+  "available_bytes_at_start": 7264268288,
+  "reserved_bytes_per_worker": 2147483648,
+  "feasible_remaining_cells": 420,
+  "infeasible_cells": 0,
+  "sizes": [
+    50,
+    100,
+    200,
+    500,
+    1000
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "sampling_reduced": false
+}

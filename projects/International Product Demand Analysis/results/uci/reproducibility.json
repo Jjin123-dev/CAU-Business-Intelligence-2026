@@ -1,0 +1,268 @@
+{
+  "generated_at": "2026-12-07T04:50:14.589327+00:00",
+  "dataset_id": "uci",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "tests": {
+    "tests": 121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 19.553
+  },
+  "test_report_sha256": "3d6ae17a9c617ae8e4dd3780cc343ed0b7e514356ee3273e23d9890f9fb1ac76",
+  "real_data_phases": {
+    "prepare": {
+      "command": "python -m scripts.prepare_data --dataset uci",
+      "started_at_utc": "2026-12-06T15:28:03.428308+00:00",
+      "dataset_id": "uci",
+      "exit_code": 0,
+      "outcome": "prepared",
+      "runtime_seconds": 88.69407800002955,
+      "finished_at_utc": "2026-12-06T15:29:32.122341+00:00"
+    },
+    "analysis": {
+      "command": "python -m scripts.run_analysis --dataset uci",
+      "started_at_utc": "2026-12-06T15:29:50.184887+00:00",
+      "dataset_id": "uci",
+      "exit_code": 0,
+      "outcome": "generated",
+      "runtime_seconds": 32.227916899952106,
+      "finished_at_utc": "2026-12-06T15:30:22.412715+00:00"
+    },
+    "validate": {
+      "command": "python -m scripts.run_evaluation --dataset uci --phase validate",
+      "exit_code": 0,
+      "runtime_seconds": 665.9067300999886,
+      "completed_at": "2026-12-07T00:05:19.660505+00:00",
+      "origins": [
+        {
+          "origin_id": "UCI-1",
+          "start": "2009-12-01",
+          "validation_start": "2010-12-01",
+          "test_start": "2011-02-01",
+          "end": "2011-04-01"
+        },
+        {
+          "origin_id": "UCI-2",
+          "start": "2009-12-01",
+          "validation_start": "2011-04-01",
+          "test_start": "2011-06-01",
+          "end": "2011-08-01"
+        },
+        {
+          "origin_id": "UCI-3",
+          "start": "2009-12-01",
+          "validation_start": "2011-08-01",
+          "test_start": "2011-10-01",
+          "end": "2011-12-01"
+        }
+      ]
+    },
+    "freeze": {
+      "command": "python -m scripts.run_evaluation --dataset uci --phase freeze",
+      "exit_code": 0,
+      "runtime_seconds": 0.10596680000890046,
+      "completed_at": "2026-12-07T02:18:37.788103+00:00",
+      "origins": [
+        {
+          "origin_id": "UCI-1",
+          "start": "2009-12-01",
+          "validation_start": "2010-12-01",
+          "test_start": "2011-02-01",
+          "end": "2011-04-01"
+        },
+        {
+          "origin_id": "UCI-2",
+          "start": "2009-12-01",
+          "validation_start": "2011-04-01",
+          "test_start": "2011-06-01",
+          "end": "2011-08-01"
+        },
+        {
+          "origin_id": "UCI-3",
+          "start": "2009-12-01",
+          "validation_start": "2011-08-01",
+          "test_start": "2011-10-01",
+          "end": "2011-12-01"
+        }
+      ]
+    },
+    "test": {
+      "command": "python -m scripts.run_evaluation --dataset uci --phase test",
+      "exit_code": 0,
+      "runtime_seconds": 760.1773394999909,
+      "completed_at": "2026-12-07T02:35:53.809220+00:00",
+      "origins": [
+        {
+          "origin_id": "UCI-1",
+          "start": "2009-12-01",
+          "validation_start": "2010-12-01",
+          "test_start": "2011-02-01",
+          "end": "2011-04-01"
+        },
+        {
+          "origin_id": "UCI-2",
+          "start": "2009-12-01",
+          "validation_start": "2011-04-01",
+          "test_start": "2011-06-01",
+          "end": "2011-08-01"
+        },
+        {
+          "origin_id": "UCI-3",
+          "start": "2009-12-01",
+          "validation_start": "2011-08-01",
+          "test_start": "2011-10-01",
+          "end": "2011-12-01"
+        }
+      ]
+    },
+    "robustness": {
+      "command": "python -m scripts.run_evaluation --dataset uci --phase robustness",
+      "exit_code": 0,
+      "runtime_seconds": 1166.8887431000476,
+      "completed_at": "2026-12-07T02:57:13.577105+00:00",
+      "origins": [
+        {
+          "origin_id": "UCI-1",
+          "start": "2009-12-01",
+          "validation_start": "2010-12-01",
+          "test_start": "2011-02-01",
+          "end": "2011-04-01"
+        },
+        {
+          "origin_id": "UCI-2",
+          "start": "2009-12-01",
+          "validation_start": "2011-04-01",
+          "test_start": "2011-06-01",
+          "end": "2011-08-01"
+        },
+        {
+          "origin_id": "UCI-3",
+          "start": "2009-12-01",
+          "validation_start": "2011-08-01",
+          "test_start": "2011-10-01",
+          "end": "2011-12-01"
+        }
+      ]
+    },
+    "local-history": {
+      "command": "python -m scripts.run_evaluation --dataset uci --phase local-history --workers 3",
+      "exit_code": 0,
+      "runtime_seconds": 4925.384692299995,
+      "completed_at": "2026-12-07T04:21:00.330747+00:00",
+      "origins": [
+        {
+          "origin_id": "UCI-1",
+          "start": "2009-12-01",
+          "validation_start": "2010-12-01",
+          "test_start": "2011-02-01",
+          "end": "2011-04-01"
+        },
+        {
+          "origin_id": "UCI-2",
+          "start": "2009-12-01",
+          "validation_start": "2011-04-01",
+          "test_start": "2011-06-01",
+          "end": "2011-08-01"
+        },
+        {
+          "origin_id": "UCI-3",
+          "start": "2009-12-01",
+          "validation_start": "2011-08-01",
+          "test_start": "2011-10-01",
+          "end": "2011-12-01"
+        }
+      ]
+    }
+  },
+  "primary_origins": [
+    "UCI-1",
+    "UCI-2",
+    "UCI-3"
+  ],
+  "evaluated_budgets": [
+    5,
+    10,
+    20
+  ],
+  "local_history_completed_cells": 640,
+  "local_history_infeasible_cells": 5610,
+  "manual_verification": {
+    "verified_at": "2026-12-07T04:40:34.792595+00:00",
+    "dataset_id": "uci",
+    "origin_id": "UCI-1",
+    "country": "France",
+    "manual_hit_numerator": 19,
+    "manual_order_denominator": 46,
+    "manual_hit_rate": 0.41304347826086957,
+    "stored_hit_rate": 0.41304347826086957,
+    "manual_check": "Direct set intersections over every target basket; no evaluation helper used",
+    "export_rows": 10,
+    "export_sha256": "cab711815200579effe414c4ab05256c2a93454d257e929851d88ab17a8d949d",
+    "export_matches_source": true,
+    "hybrid_refit_reproduced": true,
+    "future_mutation_preserves_fit_input": true,
+    "source_checksum": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa"
+  },
+  "source_checksum": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa",
+  "frozen_base_commit": "a86295c6957ef5b7025517386f8a8efe19cd2aaf",
+  "code_updates": [
+    {
+      "recorded_at": "2026-12-07T02:23:11.287718+00:00",
+      "kind": "Output-equivalent performance correction",
+      "commit": "0bad6ebafadb37bb09a8eef33af5880c2ffd3dd6",
+      "reason": "Repeated anchor predictions were recomputed for every future basket. Cache historical lists by country/method/anchor and stop ranking fills once K is reached.",
+      "changed_methods": false,
+      "hyperparameters_changed": false,
+      "validation_artifacts_changed": false,
+      "initial_test_command": "python -m scripts.run_evaluation --phase test",
+      "initial_test_status": "Stopped during UCI-1 before result artifacts were written or inspected",
+      "verification": "55 independent methods/evaluation/protocol tests passed in 4.10 seconds; Ruff passed",
+      "local_history_affected": false
+    },
+    {
+      "recorded_at": "2026-12-07T03:22:21.104495+00:00",
+      "kind": "Supplementary snapshot-metadata and input-integrity correction",
+      "commit": "196293b8f7b15e9df2def86457db81efe0d52023",
+      "reason": "Supplementary market diagnostics now use the fixed initial-training reference recorded by the adapter. CLI rejects origins that differ from the frozen dates.",
+      "changed_UCI_methods": false,
+      "changed_UCI_predictions": false,
+      "changed_hyperparameters": false,
+      "secondary_results_available": false,
+      "verification": "11 protocol/publication tests passed in 4.61 seconds; Ruff passed. UCI reference remains United Kingdom.",
+      "local_history_affected": false
+    }
+  ],
+  "thelook_status": {
+    "dataset_id": "thelook",
+    "attempted_at_utc": "2026-12-06T15:29:34.270306+00:00",
+    "source_tables": [
+      "bigquery-public-data.thelook_ecommerce.users",
+      "bigquery-public-data.thelook_ecommerce.orders",
+      "bigquery-public-data.thelook_ecommerce.order_items",
+      "bigquery-public-data.thelook_ecommerce.products"
+    ],
+    "included_start": "2024-12-01",
+    "included_end_exclusive": "2026-12-01",
+    "query_file": "src/data/thelook_snapshot.sql",
+    "maximum_bytes_billed": 0,
+    "synthetic_behavior": true,
+    "is_fixture": false,
+    "status": "blocked",
+    "error_type": "DefaultCredentialsError",
+    "reason": "Your default credentials were not found. To set up Application Default Credentials, see https://cloud.google.com/docs/authentication/external/set-up-adc for more information.",
+    "results_available": false,
+    "official_snapshot_attempt": {
+      "attempted_at_utc": "2026-12-07T03:30:31.414715+00:00",
+      "documentation": "https://codelabs.developers.google.com/codelabs/bigquery-measures",
+      "source": "gs://sample-data-and-media/thelook_dataset_snapshot/",
+      "request": "Anonymous listing of orders snapshot objects through the Cloud Storage JSON API",
+      "http_status": 401,
+      "reason": "Anonymous caller does not have storage.objects.list access to the Google Cloud Storage bucket.",
+      "data_downloaded": false,
+      "queries_executed": 0,
+      "charges_incurred": 0
+    }
+  }
+}

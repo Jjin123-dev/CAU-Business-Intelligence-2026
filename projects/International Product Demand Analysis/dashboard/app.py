@@ -46,7 +46,9 @@ class Evidence:
         import pandas as pd
         entry = self.manifest['files'].get(name)
         if not entry:
-            return pd.DataFrame()
+            frame=pd.DataFrame()
+            frame.attrs['availability']='missing_artifact'
+            return frame
         return cached_table(str(self.directory), name, entry['sha256'], self.manifest)
 
     def json(self, name):

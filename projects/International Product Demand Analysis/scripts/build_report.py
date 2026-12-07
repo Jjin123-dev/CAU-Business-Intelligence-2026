@@ -53,6 +53,13 @@ def json_read(directory, name):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
 
 
+def verified_video(dataset='uci'):
+    folder=ROOT/'report' if dataset=='uci' else ROOT/'report'/dataset
+    receipt=json_read(folder,'video_receipt')
+    path=folder/'demo_walkthrough.mp4'
+    return bool(path.exists() and receipt.get('dataset_id')==dataset and receipt.get('sha256')==checksum(path))
+
+
 def primary_rows(evaluation):
     return evaluation[(evaluation.experiment_id == 'primary') &
                       (evaluation.partition == 'test') & (evaluation.k == 10) &
@@ -242,12 +249,40 @@ def research_answers(tables, insights):
     ])
 
 
+def figure_history_gains(tables,output):
+    summary=tables['history_gain_summary']
+    if summary.empty:
+        return
+    latest=sorted(summary.origin_id.unique())[-1]
+    selected=summary[(summary.origin_id==latest)&(summary.k==10)&(summary.metric=='hit_rate')]
+    counts=tables['market_profiles'].sort_values(['orders','country'],ascending=[False,True])
+    markets=[c for c in counts.country if c in set(selected.country)][:5]
+    fig,axes=plt.subplots(1,len(markets),figsize=(4*len(markets),5),sharey=True,squeeze=False)
+    for axis,country in zip(axes.ravel(),markets):
+        context=selected[selected.country==country]
+        for method in ('local','hybrid','policy'):
+            rows=context[context.method==method].sort_values('n').dropna(subset=['mean_gain_pp'])
+            if len(rows):
+                axis.errorbar(rows.n,rows.mean_gain_pp,yerr=rows.std_gain_pp.fillna(0),marker='o',capsize=3,label=method)
+        axis.axhline(0,color='#555555',linewidth=.8,linestyle='--')
+        axis.set_title(country)
+        axis.set_xscale('log')
+        axis.set_xticks([50,100,200,500,1000],labels=['50','100','200','500','1000'],rotation=45)
+        axis.set_xlabel('Retained complete local orders')
+    axes.ravel()[0].set_ylabel('Gain over paired global baseline (percentage points)')
+    axes.ravel()[-1].legend()
+    fig.suptitle(f'{latest}: simulated information constraints; error bars show sampling-seed standard deviation')
+    fig.tight_layout()
+    fig.savefig(output/'history_gain.png',dpi=160)
+    plt.close(fig)
+
+
 def write_report(directory, tables, insights, output):
     evaluation, profiles = tables['evaluation'], tables['market_profiles']
     primary = primary_rows(evaluation)
     agg = primary_summary(evaluation)
     display_agg = agg[['cohort_id', 'method', 'aggregation', 'value', 'country_count', 'order_count']]
-    origin_summary = primary.groupby(['cohort_id', 'origin_id', 'method'], as_index=False).agg(
+    origin_summary = primary.dropna(subset=['value']).groupby(['cohort_id', 'origin_id', 'method'], as_index=False).agg(
         macro_hit_rate=('value', 'mean'), country_count=('country', 'nunique'), orders=('evaluation_order_count', 'sum'))
     origin_range = origin_summary.groupby(['cohort_id','method'],as_index=False).agg(
         min_origin_macro=('macro_hit_rate','min'),max_origin_macro=('macro_hit_rate','max'))
@@ -259,6 +294,12 @@ def write_report(directory, tables, insights, output):
     g = json_read(directory, 'global_summary')
     q = json_read(directory, 'data_quality')
     provenance = json_read(directory, 'provenance')
+    observations_path=ROOT/'report/primary_observations.md'
+    primary_interpretation=''
+    if directory.name=='uci' and observations_path.exists():
+        observations=observations_path.read_text(encoding='utf-8')
+        if f"Source snapshot: `{provenance.get('canonical_sha256')}`" in observations:
+            primary_interpretation='\n'.join(observations.splitlines()[2:])
     thelook = json_read(ROOT / 'results/thelook', 'access_status')
     protocol = json_read(directory, 'protocol')
     chronology = pd.DataFrame(protocol.get('origins', []))
@@ -447,6 +488,8 @@ Models fit training data for validation; hybrid parameters, market eligibility a
 
 Order Hit Rate@K is the proportion of future baskets intersecting the assortment. Recall averages per-order distinct-product recovery. Quantity and recorded-value coverage are ratios of totals. Cross-origin pooling sums each country's numerators and denominators before country-macro averaging; micro results pool orders. The AC cohort compares A–C where all three are eligible, AD compares A–D where all four are eligible, and operational results include fallbacks for historically observed markets. AC order coverage is {ac_coverage:.2%}; AD order coverage is {ad_coverage:.2%}, relative to {full_orders:,} operational test orders.
 
+The protocol retains its original and effective source identities. An output-equivalent caching correction was made during the first final execution, before result artifacts were written or inspected; the affected phase was restarted. See [execution corrections](corrections.md). The correction did not change research settings, targets or rankings.
+
 Uncertainty uses 1,000 paired bootstrap replicates with seed 42. Identified customers are resampled as clusters across included periods and markets; each anonymous order forms its own cluster. Intervals reflect this dependence assumption and do not imply a causal effect or guaranteed future stability.
 
 ## 9. Results and interpretation
@@ -485,9 +528,17 @@ Personalized evaluation uses identified customers and a different decision task.
 
 Robustness outputs include preconfigured alternative demand measures, high-volume and dominant-customer filters, 90-day catalogs, behavioral weighting, K=5/20, threshold sensitivity, and complete-order local-history restrictions at five sizes with seeds 42–51 where feasible. Completed configurations and any infeasible cells are shown in the artifact inventory below; unavailable cells carry reasons instead of invented values.
 
+The volume audit reports affected orders, identified customers, quantities and recorded values using the same frozen thresholds as the executed experiments. High-volume flags remove whole orders; dominant-customer flags remove the historically identified customers and retain anonymous orders. Ties at the 99th percentile are retained.
+
+{markdown_table(tables['volume_sensitivity'].reindex(columns=['origin_id','experiment_id','threshold','historical_orders','removed_historical_orders','historical_identified_customers','affected_identified_customers','removed_target_orders']), 6)}
+
+{markdown_table(tables['volume_sensitivity'].reindex(columns=['origin_id','experiment_id','historical_order_share','identified_customer_share','historical_quantity_share','historical_recorded_value_share','target_order_share']), 6)}
+
 {markdown_table(robustness, 80)}
 
 {markdown_table(history_summary, 50)}
+
+{'![Paired localization gains versus retained local history](figures/history_gain.png)' if len(tables['history_gain_summary']) else 'The complete local-history gain figure is unavailable until the configured grid finishes.'}
 
 The local-history table summarizes defined complete-order experiment results across feasible market-origin-size-seed cells. Between-market variation and within-cell seed variation are distinct sources of variability; this aggregate standard deviation must not be interpreted as a confidence interval for one market. Infeasible cells remain explicit in the full artifact.
 
@@ -532,6 +583,8 @@ UCI represents one historical UK retailer, with unequal market coverage, bulk pu
 Professor confirmation, team approval, individual academic review, observer access and actual submission deadlines have not been represented as completed. The local handoff documents the required review. A reproducible video-recording workflow and demonstration script are supplied; an actual recording is listed separately according to the evidence available.
 
 ## 14. Conclusion
+
+{primary_interpretation}
 
 The completed chronological tables show that localization benefits must be assessed by market and historical period rather than assumed. In this run, local rankings improve over global in {positive} of {defined} operational country-origin pairs and underperform in {negative}; validation selected the strategy frequencies above. The practical contribution is a reproducible decision framework linking collective purchases, explicit evidence requirements, independent method tasks and an interpretable merchandising workflow. The accompanying common-cohort, uncertainty and sensitivity tables define the limits of that conclusion.
 
@@ -634,7 +687,7 @@ def write_notebooks(directory, insights, execute=True):
     population_observation += 'Missing identifiers restrict customer models without invalidating otherwise valid purchases.'
     setup = f'''from pathlib import Path
 import sys
-ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
+ROOT = next(path for path in [Path.cwd(), *Path.cwd().parents] if (path / 'src/common.py').is_file())
 sys.path.insert(0, str(ROOT))
 import json
 import pandas as pd
@@ -678,10 +731,12 @@ def table(name):
             ["evaluation = table('evaluation')\nprimary = evaluation[(evaluation.experiment_id == 'primary') & (evaluation.partition == 'test') & (evaluation.k == 10) & (evaluation.metric == 'hit_rate')]\ndisplay(aggregate_evaluation(primary))",
              "selection = table('selection')\ndisplay(selection)",
              "uncertainty = table('uncertainty')\ndisplay(uncertainty)",
-             "display(table('personalized_evaluation'))\ndisplay(table('association_evaluation'))"],
+             "display(table('personalized_evaluation'))\ndisplay(table('association_evaluation'))",
+             "robustness = table('robustness')\ncomparison = robustness[(robustness.k == 10) & (robustness.metric == 'hit_rate') & (robustness.cohort_id == 'operational')]\ndisplay(aggregate_evaluation(comparison))\ndisplay(table('volume_sensitivity'))",
+             "gains = table('history_gain_summary')\nlatest = sorted(gains.origin_id.unique())[-1]\nmarket = table('market_profiles').sort_values('orders', ascending=False).country.iloc[0]\nchosen = gains[(gains.origin_id == latest) & (gains.country == market) & (gains.k == 10) & (gains.metric == 'hit_rate') & gains.method.isin(['local', 'hybrid', 'policy'])]\ndisplay(chosen)\nmeans = chosen.pivot(index='n', columns='method', values='mean_gain_pp')\nerrors = chosen.pivot(index='n', columns='method', values='std_gain_pp').fillna(0)\nmeans.plot(yerr=errors, marker='o', figsize=(10, 5), title=f'{latest}: simulated information constraints in {market}')\nplt.axhline(0, color='black', linewidth=.8)\nplt.xlabel('Retained complete local orders')\nplt.ylabel('Gain over paired global baseline (percentage points)')\nplt.show()"],
             f"Local rankings improve over global in {insights['positive_local_pairs']} of {insights['defined_local_pairs']} defined operational country-origin pairs and underperform in {insights['negative_local_pairs']}. Common-cohort tables distinguish direct method evidence from fallbacks. Validation selected {insights['policy_frequencies']}; test results do not change those choices. Personalized and complementary-product tasks retain their own denominators.")}
-    destination = ROOT / 'notebooks'
-    destination.mkdir(exist_ok=True)
+    destination = ROOT / 'notebooks' if dataset=='uci' else ROOT/'notebooks'/dataset
+    destination.mkdir(parents=True,exist_ok=True)
     for name, (title, question, codes, observation) in definitions.items():
         nb = nbformat.v4.new_notebook()
         nb.cells = [nbformat.v4.new_markdown_cell(f'# {title}\n\n{question}\n\nDataset `{dataset}`; results are historical and observational.'),
@@ -715,6 +770,14 @@ def write_demo(directory, tables, insights, output):
     global_choice = global_choice.sort_values(['validation_orders','country'],ascending=[False,True])
     a = localized.country.iloc[0] if len(localized) else insights.get('largest_local_gain', {}).get('country', current.country.iloc[0])
     b = global_choice.country.iloc[0] if len(global_choice) else insights.get('smallest_local_gain', {}).get('country', current.country.iloc[-1])
+    video_status=('An 80-second annotated walkthrough is available as `report/demo_walkthrough.mp4`. '
+        'It uses verified actual application captures and has no spoken narration. '
+        'It is a screenshot walkthrough rather than continuous screen recording. '
+        'The six-minute narrated recording instructions remain available for the course presentation.'
+        if verified_video(directory.name) else
+        'The actual video has **not been recorded** by this workflow. The supplied script, actual application '
+        'and screenshot instructions make recording reproducible. A human should check narration, legibility '
+        'and course submission requirements.')
     text = f'''# Merchandising demonstration and recording workflow
 
 Use the verified `{directory.name}` artifacts and historical origin **{latest}**. This is a demonstration of historical decisions, not a current inventory recommendation. The contrasting markets below are selected after observing the results for storytelling; the evaluation cohort and protocol remain unchanged.
@@ -744,12 +807,12 @@ Save PNG screenshots in `report/screenshots/`: `01_overview.png`, `02_market_{a.
 
 Windows: open the browser on the app, press **Win+G**, use the Capture widget, and start recording with **Win+Alt+R**. Follow the sequence above, using a microphone if narration is needed. Stop with **Win+Alt+R**, review the saved file in Videos/Captures, and copy the accepted recording to `report/demo_video.mp4` only if its size is suitable for the submission channel. Linux: use OBS Studio with a browser-window source and microphone source, output 1920×1080 at 30 fps, record the same sequence, and review the full result. Large video files should be submitted through the course's supported channel rather than Git.
 
-The actual video has **not been recorded** by this workflow. The supplied script, actual application and screenshot instructions make the recording reproducible. A human should check narration, legibility and course submission requirements.
+{video_status}
 '''
     (output / 'demo_script.md').write_text(text, encoding='utf-8')
     json_write(output / 'demo_configuration.json', {'dataset_id':directory.name,'origin_id':latest,
         'market_a':a,'market_b':b,'k':10,'selection_rule':'Observed validation choices; illustrative storytelling only',
-        'actual_video_recorded':False})
+        'actual_video_recorded':verified_video(directory.name)})
 
 
 def write_handoff(output):
@@ -788,7 +851,8 @@ def main():
     names = ['evaluation','market_profiles','monthly','selection','community_diagnostics',
              'community_composition','community_products','uncertainty','personalized_evaluation',
              'association_evaluation','association_future','threshold_sensitivity','robustness',
-             'history_availability','market_history','ranking_diagnostics','product_demand']
+             'history_availability','history_gains','history_gain_summary',
+             'market_history','ranking_diagnostics','product_demand','volume_sensitivity']
     tables = {name:safe_read(directory,name,manifest) for name in names}
     if tables['evaluation'].empty or primary_rows(tables['evaluation']).empty:
         raise ValueError('Completed primary chronological test results are required')
@@ -798,7 +862,7 @@ def main():
         raise ValueError('Primary results do not cover the complete configured origin set')
     if tables['selection'].empty:
         raise ValueError('Actual validation strategy selections are required')
-    output = ROOT / 'report'
+    output = ROOT / 'report' if args.dataset=='uci' else ROOT/'report'/args.dataset
     figures = output / 'figures'
     figures.mkdir(parents=True,exist_ok=True)
     insights = result_insights(tables['evaluation'],tables['market_profiles'],tables['community_diagnostics'],tables['selection'])
@@ -806,6 +870,7 @@ def main():
     figure_country(tables['evaluation'], figures)
     figure_descriptive(tables['monthly'],tables['market_profiles'],figures)
     figure_conditions(localization_conditions(tables)[0],figures)
+    figure_history_gains(tables,figures)
     write_report(directory,tables,insights,output)
     write_slides(directory,tables['evaluation'],insights,output)
     write_demo(directory,tables,insights,output)
@@ -814,7 +879,7 @@ def main():
         write_notebooks(directory,insights,execute=True)
     json_write(output/'research_materials.json', {'dataset_id':args.dataset,'generated_at':now(),
         'source_manifest_sha256':checksum(directory/'manifest.json'), 'insights':insights,
-        'notebooks_executed':not args.no_notebooks,'actual_video_recorded':False,
+        'notebooks_executed':not args.no_notebooks,'actual_video_recorded':verified_video(args.dataset),
         'source_python':sys.version.split()[0]})
     print(f'Research materials generated from {len(tables["evaluation"]):,} actual evaluation rows.')
 

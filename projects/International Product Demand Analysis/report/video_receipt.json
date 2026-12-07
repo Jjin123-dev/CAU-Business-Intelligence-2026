@@ -1,0 +1,119 @@
+{
+  "created_at": "2026-12-07T04:50:49.358799+00:00",
+  "file": "report/demo_walkthrough.mp4",
+  "sha256": "f1e31e4e272c183a367aee4b8c7d8a5cc7095fa97f1f00f7ae381a837d1b6d44",
+  "duration_seconds": 80.0,
+  "fps": 2.0,
+  "decoded_frames": 160,
+  "frame_size": [
+    1440,
+    1080
+  ],
+  "format": "H.264 MP4",
+  "kind": "Annotated walkthrough using actual application screenshots; no spoken narration",
+  "dataset_id": "uci",
+  "origin_id": "UCI-3",
+  "markets": [
+    "France",
+    "EIRE"
+  ],
+  "source_screenshots": [
+    {
+      "file": "report/screenshots/01_uci_UCI-3_France_executive_overview.png",
+      "sha256": "894496ea82d2da1a99b64eb96c7f1d38f79dba48e377d5e6530ee23c8d579aef",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Executive overview",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Executive+overview&anchor=21731",
+      "captured_at": "2026-12-07T04:50:12.615134+00:00"
+    },
+    {
+      "file": "report/screenshots/02_uci_UCI-3_France_market_intelligence.png",
+      "sha256": "6fd06d96de807873baeab1a1350644846758bbf99dfdecdb5d201df4505673d7",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Market intelligence",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Market+intelligence&anchor=21731",
+      "captured_at": "2026-12-07T04:50:16.360775+00:00"
+    },
+    {
+      "file": "report/screenshots/03_uci_UCI-3_France_assortment_planner.png",
+      "sha256": "e12a0247ab9a16c041f79f796f58507665b5558dd524ee9a23e80a60aed417fe",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Assortment planner",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Assortment+planner&anchor=21731",
+      "captured_at": "2026-12-07T04:50:21.658468+00:00"
+    },
+    {
+      "file": "report/screenshots/04_uci_UCI-3_France_collective_purchasing_intelligence.png",
+      "sha256": "221a36553d6cee5c868be7e9dc8573e63647630b71aeb2daac5f235c3b12f8b8",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Collective purchasing intelligence",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Collective+purchasing+intelligence&anchor=21731",
+      "captured_at": "2026-12-07T04:50:26.801982+00:00"
+    },
+    {
+      "file": "report/screenshots/05_uci_UCI-3_France_product_relationships.png",
+      "sha256": "456f974077a9ded922b17c60b3f5b3001b1c8344f2f65cf502f37a522bfd3d11",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Product relationships",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Product+relationships&anchor=21731",
+      "captured_at": "2026-12-07T04:50:30.576080+00:00"
+    },
+    {
+      "file": "report/screenshots/06_uci_UCI-3_France_strategy_evaluation.png",
+      "sha256": "1421a569265514e8e4c56c28bfad7093938796943ba650b7a6e71a01313afea8",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Strategy evaluation",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Strategy+evaluation&anchor=21731",
+      "captured_at": "2026-12-07T04:50:34.374377+00:00"
+    },
+    {
+      "file": "report/screenshots/01_uci_UCI-3_EIRE_assortment_planner.png",
+      "sha256": "67bf3a7e0e72d8c4c2eb5ecd3436995bf1bcf83f7d2e3f2bb7ccaf8da3ac8249",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Assortment planner",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "EIRE",
+      "anchor": null,
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=EIRE&module=Assortment+planner",
+      "captured_at": "2026-12-07T04:50:45.179350+00:00"
+    },
+    {
+      "file": "report/screenshots/07_uci_UCI-3_France_data_quality_and_limitations.png",
+      "sha256": "d6f3c1c6ec4233d5ff989a696d1889e51623d9edc76e01cfea60530ff1166ebe",
+      "source_recommendations_sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
+      "module": "Data quality and limitations",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": "21731",
+      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Data+quality+and+limitations&anchor=21731",
+      "captured_at": "2026-12-07T04:50:38.297837+00:00"
+    }
+  ],
+  "fixture": false
+}

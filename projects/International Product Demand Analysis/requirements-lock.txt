@@ -32,6 +32,7 @@ googleapis-common-protos==1.76.0
 grpcio==1.86.0
 grpcio-status==1.86.0
 idna==3.21
+imageio-ffmpeg==0.6.0
 iniconfig==2.3.1
 ipykernel==6.29.5
 ipython==9.19.1

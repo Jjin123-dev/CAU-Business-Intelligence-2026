@@ -10,4 +10,5 @@ results/cache/
 *.log
 .ipynb_checkpoints/
 .env
+.streamlit/secrets.toml
 *credentials*.json

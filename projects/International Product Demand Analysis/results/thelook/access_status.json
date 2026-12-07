@@ -16,5 +16,16 @@
   "status": "blocked",
   "error_type": "DefaultCredentialsError",
   "reason": "Your default credentials were not found. To set up Application Default Credentials, see https://cloud.google.com/docs/authentication/external/set-up-adc for more information.",
-  "results_available": false
+  "results_available": false,
+  "official_snapshot_attempt": {
+    "attempted_at_utc": "2026-12-07T03:30:31.414715+00:00",
+    "documentation": "https://codelabs.developers.google.com/codelabs/bigquery-measures",
+    "source": "gs://sample-data-and-media/thelook_dataset_snapshot/",
+    "request": "Anonymous listing of orders snapshot objects through the Cloud Storage JSON API",
+    "http_status": 401,
+    "reason": "Anonymous caller does not have storage.objects.list access to the Google Cloud Storage bucket.",
+    "data_downloaded": false,
+    "queries_executed": 0,
+    "charges_incurred": 0
+  }
 }

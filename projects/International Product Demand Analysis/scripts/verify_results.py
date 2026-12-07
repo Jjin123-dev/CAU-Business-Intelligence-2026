@@ -25,6 +25,7 @@ def verify(dataset='uci'):
     origin = configured[0]
     country = 'France' if 'France' in recs.country.values else sorted(recs.country.unique())[0]
     selected = recs[(recs.origin_id==origin['origin_id'])&(recs.country==country)&(recs.method=='policy')].sort_values('rank').head(10)
+    selected=selected.assign(requested_k=10,actual_k=len(selected),shortfall=len(selected)<10)
     products = set(selected.product_id)
     future = partition(data,origin['test_start'],origin['end'])
     future = future[future.country==country]

@@ -37,11 +37,18 @@ def label(method):
 
 def table(frame: pd.DataFrame, columns=None, height=None):
     if frame.empty:
-        st.info('No eligible observations are available for this selection.')
+        st.info('These analytical results are unavailable in the current artifact set.'
+                if frame.attrs.get('availability')=='missing_artifact' else
+                'No eligible observations are available for this selection.')
         return
     if columns:
         frame = frame[[column for column in columns if column in frame]]
-    st.dataframe(frame, use_container_width=True, hide_index=True, height=height)
+    labels={column:str(column).replace('_',' ').capitalize() for column in frame.columns}
+    labels.update({'product_id':'Product code','product_name':'Product','country':'Market',
+        'historical_support':'Global supporting orders','local_support':'Local supporting orders',
+        'k':'Featured slots','q':'Identified-order share','actual_method':'Actual strategy',
+        'marginal_gain':'Marginal historical order coverage'})
+    st.dataframe(frame, use_container_width=True, hide_index=True, height=height,column_config=labels)
 
 
 def subset(frame: pd.DataFrame, **filters) -> pd.DataFrame:
@@ -88,6 +95,8 @@ def historical_assortment(recommendations, origin, country, method, k):
         raise ValueError('The ranking contains duplicate product identifiers.')
     result['requested_k'] = int(k)
     result['actual_list_size'] = len(result)
+    result['actual_k']=len(result)
+    result['shortfall']=len(result)<int(k)
     return result
 
 
@@ -296,6 +305,8 @@ def assortment_planner(data, origin, country, manifest):
     columns = ['rank', 'product_id', 'product_name', 'score', 'historical_support', 'local_penetration', 'global_penetration', 'local_lift', 'historical_value', 'marginal_gain', 'q', 'community_score', 'hybrid_score', 'inclusion_reason', 'actual_method', 'fallback_reason']
     table(recommendation, columns)
     st.caption('Scores rank historical relevance. They are not purchase probabilities or expected revenue. Support counts, penetration and lift describe only pre-campaign history.')
+    if 'greedy' in method:
+        st.caption('Marginal coverage is the additional fraction of historical orders covered by each product after the preceding selections; zero-gain popularity fills are labeled.')
     st.download_button('Export this assortment as CSV', data=assortment_csv(recommendation), file_name=f'{manifest["dataset_id"]}_{origin}_{country}_{method}_K{k}.csv', mime='text/csv', key='assortment_export')
     with st.expander('Compare global and local assortments', expanded=True):
         a, b = st.columns(2)
@@ -306,6 +317,8 @@ def assortment_planner(data, origin, country, manifest):
             table(global_list, ['rank', 'product_id', 'product_name', 'score'])
         with b:
             st.write('**Local popularity**')
+            if not local_list.empty and 'actual_method' in local_list and not local_list.actual_method.eq('local').all():
+                st.caption('Local support is insufficient for this strategy; the displayed comparison uses its labeled global fallback.')
             table(local_list, ['rank', 'product_id', 'product_name', 'score'])
         ga, la = set(global_list.get('product_id', [])), set(local_list.get('product_id', []))
         if ga | la:
@@ -480,6 +493,12 @@ def evaluation(data, origin, country, manifest):
                 table(subset(aggregate, k=k, experiment_id=experiment))
     with tabs[2]:
         uncertainty = subset(data.table('uncertainty'), k=k)
+        uncertainty_keys=['origin_id','country','method']
+        actual=subset(frame,experiment_id='primary',partition='test',k=10,metric='hit_rate',cohort_id='operational')
+        if not uncertainty.empty and set(uncertainty_keys+['actual_method','fallback_count']).issubset(actual):
+            actual=actual[uncertainty_keys+['actual_method','fallback_count']].drop_duplicates(uncertainty_keys)
+            uncertainty=uncertainty.merge(actual,on=uncertainty_keys,how='left',validate='many_to_one')
+            uncertainty['actual_method']=uncertainty.actual_method.fillna(uncertainty.method)
         if 'k' not in uncertainty:
             st.caption('These intervals apply to the primary Order Hit Rate@10 comparison, regardless of the budget selected above.')
         context = subset(uncertainty, origin_id=origin, country=country)
@@ -488,14 +507,30 @@ def evaluation(data, origin, country, manifest):
             plot['difference_pp'] = plot['difference'] * 100
             plot['upper_error'] = (plot['upper'] - plot['difference']).clip(lower=0) * 100
             plot['lower_error'] = (plot['difference'] - plot['lower']).clip(lower=0) * 100
-            chart(plot, 'scatter', 'difference_pp', 'method', error_x='upper_error', error_x_minus='lower_error',
-                  labels={'difference_pp': 'Difference from global (percentage points)', 'method': 'Method'})
+            plot['strategy']=plot.apply(lambda row:label(row['method'])+(
+                f" ({label(row['actual_method'])})" if row.get('actual_method',row['method'])!=row['method'] else ''),axis=1)
+            chart(plot, 'scatter', 'difference_pp', 'strategy', error_x='upper_error', error_x_minus='lower_error',
+                  labels={'difference_pp': 'Difference from global (percentage points)', 'strategy': 'Requested and actual strategy'})
         table(uncertainty)
         st.caption('Paired percentile intervals use 1,000 bootstrap replicates with customer clusters preserved. Each anonymous order is a separate cluster; dependence among anonymous purchases remains unobservable. Intervals describe uncertainty under these assumptions and do not tune the policy.')
+        st.caption('Fallback rows describe the actual strategy shown, and do not supply independent evidence for the unavailable method.')
     with tabs[3]:
+        gains=subset(data.table('history_gain_summary'),origin_id=origin,country=country,k=k,metric=metric)
+        if not gains.empty:
+            st.subheader('Localization gain under restricted local history')
+            plot=gains[gains.method.isin(['global','local','hybrid','policy'])].dropna(subset=['mean_gain_pp'])
+            chart(plot,'line','n','mean_gain_pp',color='method',error_y='std_gain_pp',markers=True,
+                  labels={'n':'Retained complete local orders','mean_gain_pp':'Paired gain over global (percentage points)'})
+            table(gains)
+            st.caption('Means and error bars summarize the ten configured sampling seeds. Error bars show seed standard deviation, not a confidence interval or a causal effect of acquiring more data.')
         robustness = data.table('robustness')
         selected_robustness = subset(robustness, k=k, origin_id=origin, country=country, metric=metric)
         table(selected_robustness)
+        volume=subset(data.table('volume_sensitivity'),origin_id=origin)
+        if not volume.empty:
+            st.subheader('Population affected by bulk-purchase sensitivities')
+            table(volume)
+            st.caption('These are retailer-wide pre-cutoff thresholds and affected shares. Orders or customer totals strictly above the historical 99th percentile are flagged; ties are retained.')
         if {'n', 'method', 'value'}.issubset(selected_robustness):
             local_history = subset(selected_robustness, cohort_id='operational').dropna(subset=['n', 'value'])
             if not local_history.empty:

@@ -1,0 +1,23 @@
+{
+  "recorded_at": "2026-12-07T02:51:58.082626+00:00",
+  "reason": "Primary evaluation completed and released memory; resume remaining identical cells with two workers",
+  "initial_workers": 1,
+  "completed_before_resume": 175,
+  "infeasible_cells": 5610,
+  "available_bytes": 5288841216,
+  "sample_sizes_changed": false,
+  "seeds_changed": false,
+  "checkpoint_rows": 35070,
+  "further_resumptions": [
+    {
+      "at": "2026-12-07T02:58:50.071218+00:00",
+      "completed_cells": 220,
+      "previous_workers": 2,
+      "requested_workers": 3,
+      "reason": "All other robustness configurations completed, releasing memory",
+      "available_bytes": 4713705472,
+      "sample_sizes_changed": false,
+      "seeds_changed": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "dataset_id": "uci",
+  "origin_id": "UCI-3",
+  "market_a": "France",
+  "market_b": "EIRE",
+  "k": 10,
+  "selection_rule": "Observed validation choices; illustrative storytelling only",
+  "actual_video_recorded": true
+}

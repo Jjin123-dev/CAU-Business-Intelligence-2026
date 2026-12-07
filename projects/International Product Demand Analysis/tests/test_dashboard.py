@@ -81,6 +81,21 @@ def test_ranking_prefix_and_budget_validation():
             historical_assortment(ranking, 'T-1', 'Example', 'global', k)
 
 
+def test_exported_prefix_metadata_matches_the_selected_budget():
+    ranking=pd.DataFrame([
+        {'origin_id':'T-1','country':'Example','method':'global','product_id':'A','rank':1,
+         'requested_k':50,'actual_k':2,'shortfall':True},
+        {'origin_id':'T-1','country':'Example','method':'global','product_id':'B','rank':2,
+         'requested_k':50,'actual_k':2,'shortfall':True}])
+    shown=historical_assortment(ranking,'T-1','Example','global',1)
+    exported=pd.read_csv(io.BytesIO(assortment_csv(shown)))
+    assert exported.product_id.tolist()==['A']
+    assert exported.requested_k.tolist()==[1]
+    assert exported.actual_k.tolist()==[1]
+    assert exported.actual_list_size.tolist()==[1]
+    assert not exported.shortfall.any()
+
+
 def test_network_bounded_to_thirty_products():
     rules = pd.DataFrame({'antecedent': ['A'] * 50, 'consequent': [f'P{i}' for i in range(50)], 'confidence': [0.5] * 50, 'lift': [2.0] * 50, 'copurchase_count': [20] * 50})
     figure = relationship_network(rules, 'A')

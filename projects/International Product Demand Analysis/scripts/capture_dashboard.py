@@ -99,7 +99,10 @@ async def captures(args, browser):
             slug = module.lower().replace(' ', '_')
             path = output / f'{index:02d}_{args.dataset}_{args.origin}_{args.country.replace(" ", "_")}_{slug}.png'
             path.write_bytes(base64.b64decode(screenshot['data']))
-            records.append({'file': path.relative_to(ROOT).as_posix(), 'module': module, 'dataset_id': args.dataset, 'origin_id': args.origin, 'country': args.country, 'anchor': args.anchor, 'url': url, 'captured_at': now()})
+            records.append({'file': path.relative_to(ROOT).as_posix(), 'sha256':checksum(path),
+                'source_recommendations_sha256':checksum(ROOT/'results'/args.dataset/'recommendations.parquet'),
+                'module': module, 'dataset_id': args.dataset, 'origin_id': args.origin, 'country': args.country,
+                'anchor': args.anchor, 'url': url, 'captured_at': now()})
             print(f'Captured {module}: {path.name}', flush=True)
             if args.verify_export and module == 'Assortment planner':
                 download_dir = ROOT / 'results/private/browser-exports' / str(time.time_ns())
@@ -122,6 +125,8 @@ async def captures(args, browser):
                     raise RuntimeError('The displayed assortment CSV differs from its source artifact.')
                 if actual['requested_k'].unique().tolist() != [10] or actual['origin_id'].unique().tolist() != [args.origin]:
                     raise RuntimeError('The displayed assortment CSV has inconsistent context metadata.')
+                if actual['actual_k'].unique().tolist()!=[len(actual)]:
+                    raise RuntimeError('The displayed assortment CSV has inconsistent actual-list-size metadata.')
                 json_write(output / f'export_verification_{args.country.replace(" ", "_")}.json', {
                     'verified_at': now(), 'status': 'passed', 'method': 'policy', 'dataset_id': args.dataset,
                     'origin_id': args.origin, 'country': args.country, 'k': 10, 'rows': len(actual),

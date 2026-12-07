@@ -69,6 +69,7 @@ python -m scripts.run_evaluation --dataset uci --phase freeze
 python -m scripts.run_evaluation --dataset uci --phase test
 python -m scripts.run_evaluation --dataset uci --phase robustness
 python -m scripts.run_evaluation --dataset uci --phase local-history
+python -m scripts.summarize_volume_sensitivity --dataset uci
 python -m scripts.build_dashboard_artifacts --dataset uci
 python -m scripts.build_report --dataset uci
 ```
@@ -101,15 +102,31 @@ The adapter verifies actual `users`, `orders`, `order_items` and `products` sche
 python -m pytest -q
 python -m ruff check src scripts dashboard tests
 python -m compileall -q src scripts dashboard
+python -m scripts.audit_order_times
 ```
 
 Fixtures use `dataset_id=fixture` and remain isolated from real-result directories. Tests check independently calculated popularity, hybrid, greedy overlap, metric denominators, chronological boundaries, future-data mutation, validation support/stability/thresholds, CF warm/cold handling, association recovery, artifact integrity, dashboard modules and CSV export. Actual test counts, pipeline execution and limitations belong in the reproducibility summary. `execution_*.json`, protocol and provenance files identify completed real-data stages.
+
+The original-timestamp audit requires the downloaded workbook; the unit and dashboard tests use the committed aggregate artifacts. After full experiment execution, the final verification sequence is:
+
+```powershell
+python -m scripts.verify_results --dataset uci
+python -m scripts.build_dashboard_artifacts --dataset uci
+python -m pytest -q --junitxml=results/private/final-tests.xml
+python -m scripts.reproducibility_summary
+python -m scripts.build_dashboard_artifacts --dataset uci
+python -m scripts.build_report --dataset uci
+```
+
+Republish the manifest after regenerating verification, execution or analytical files. The application deliberately rejects files changed after publication. The full historical association table remains under ignored `results/private/`; the dashboard publishes exact top-30 prefixes for every anchor, preserving all top-five evaluation predictions. The publication receipt records both checksums and counts. Supplemental report and notebook outputs use their own dataset subdirectories.
 
 The four notebooks use shared implementation/artifact functions, display executed tables before Markdown interpretation, and are generated/executed by `scripts.build_report`. Use `--no-notebooks` only to regenerate report/slides while unchanged analytical artifacts remain consistent with existing notebook outputs.
 
 ## Deliverables and academic review
 
 See `report/report.md`, `report/results_presentation.pptx`, `report/figures/`, `report/demo_script.md` and `report/team_review.md`. The demo contrasts actual market decisions without changing the experimental cohort. With a running app and installed Chromium browser, `python -m scripts.capture_dashboard --country Germany --origin UCI-3` captures actual screenshots. Select the demonstrated markets in the final report for presentation captures. A script and screenshots are distinct from an actual recorded video.
+
+To create an annotated video walkthrough, install `python -m pip install -r requirements-video.txt`, capture all seven modules for `market_a` and the assortment planner for `market_b` from `report/demo_configuration.json`, then run `python -m scripts.render_demo`. The renderer verifies screenshot provenance and decodes the resulting MP4 to check its frame count and dimensions. This walkthrough uses actual application captures without spoken narration; the longer narrated recording instructions remain in the demo script. Use `--verify-export` with the capture command to test the actual browser download against its source ranking.
 
 The original proposal PDF is preserved. Responsibilities, proposed reviewers and unresolved approval/scheduling questions are retained without claiming human review. Codex assistance generated and tested code and research materials; team members remain responsible for understanding and independently verifying their academic contributions.
 
