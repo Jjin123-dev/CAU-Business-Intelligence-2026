@@ -191,6 +191,20 @@ def test_unseen_market_all_strategies_have_explicit_fallback():
         assert result.fallback_reason.notna().all()
 
 
+def test_checkpoint_compatibility_requires_the_exact_audited_source():
+    name='src/evaluation/robustness.py'
+    protocol={'source_checksum':'canonical','source_files':{name:'original'},
+              'validation_artifacts':{},'preprocessing_fingerprint':'fixed'}
+    expected=local_run_identity(protocol,{},[])
+    protocol['effective_source_files']={name:'scheduler-edit'}
+    assert local_run_identity(protocol,{},[])!=expected
+    protocol['local_history_source_compatibility']={name:{
+        'effective_sha256':'scheduler-edit','compatible_sha256':'original'}}
+    assert local_run_identity(protocol,{},[])==expected
+    protocol['effective_source_files'][name]='later-analytical-edit'
+    assert local_run_identity(protocol,{},[])!=expected
+
+
 def test_non_uk_global_does_not_fill_with_uk_only_products():
     frame=transactions([['A']]*100+[['B']]*2,countries=['United Kingdom']*100+['X']*2)
     model=MarketModel(frame,'2020-02-01',fit_community=False)

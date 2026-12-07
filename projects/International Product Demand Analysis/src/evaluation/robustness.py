@@ -129,6 +129,11 @@ def local_run_identity(protocol, config, origin_list):
         'src/data/local_thelook.py','src/data/thelook.py','src/data/download.py','src/data/preprocessing.py'}
     sources={name:value for name,value in protocol.get('effective_source_files',protocol['source_files']).items()
              if name not in irrelevant and not name.startswith('config/')}
+    # An audited scheduling-only edit can retain an exact earlier numerical key.
+    # Any subsequent, unapproved source hash still invalidates the checkpoint.
+    for name,compatibility in protocol.get('local_history_source_compatibility',{}).items():
+        if sources.get(name)==compatibility['effective_sha256']:
+            sources[name]=compatibility['compatible_sha256']
     return digest({'canonical':protocol['source_checksum'], 'config':config,
         'source':sources,
         'origins':origin_list, 'validation':protocol['validation_artifacts'],
@@ -175,10 +180,11 @@ def run_local_history(data,origin_list,dataset='uci',workers=None):
     import psutil
     requested_workers=workers or config['robustness']['process_workers']
     available_bytes=psutil.virtual_memory().available
-    actual_workers=min(requested_workers,max(1,int(available_bytes//(2*1024**3))))
+    worker_bytes=(1 if dataset=='thelook' else 2)*1024**3
+    actual_workers=min(requested_workers,max(1,int(available_bytes//worker_bytes)))
     json_write(ROOT/'results'/dataset/'local_history_resources.json',{
         'requested_workers':requested_workers,'actual_workers':actual_workers,
-        'available_bytes_at_start':available_bytes,'reserved_bytes_per_worker':2*1024**3,
+        'available_bytes_at_start':available_bytes,'reserved_bytes_per_worker':worker_bytes,
         'feasible_remaining_cells':len(tasks),'infeasible_cells':len(infeasible),
         'sizes':config['robustness']['local_sizes'],'seeds':config['robustness']['local_seeds'],
         'sampling_reduced':False})
