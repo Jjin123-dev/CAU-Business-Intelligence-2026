@@ -1,0 +1,21 @@
+{
+  "attempts": [
+    {
+      "command": "python -m scripts.prepare_data --dataset uci",
+      "environment": "system Python 3.12.10, pandas 3.0.2, openpyxl 3.1.5",
+      "exit_code": 1,
+      "runtime_seconds": null,
+      "reason": "Original full workbook was read and cleaned, but Parquet write failed because the system interpreter lacked pyarrow. No canonical artifact was written. Runtime was not instrumented."
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m scripts.prepare_data --dataset uci",
+      "environment": "pinned Python environment, calamine 0.3.2",
+      "exit_code": 0,
+      "runtime_seconds": null,
+      "reason": "Full original data successfully prepared; initial broad code-format filter was subsequently corrected during pre-test source inspection. Superseded artifacts were regenerated."
+    }
+  ],
+  "pre_test_cleaning_correction": "A numeric-stock-code format filter incorrectly excluded genuine DCGS products, PADS cushion inserts and SP1002 chalkboard/easel. Source descriptions were inspected; an explicit administrative/voucher/test-code exclusion replaced the format filter before protocol freeze or final test access. Corrected canonical results and analysis were regenerated.",
+  "current_measured_execution": "execution_prepare.json",
+  "fixture_results_published": false
+}

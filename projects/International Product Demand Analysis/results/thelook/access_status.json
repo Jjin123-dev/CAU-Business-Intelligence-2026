@@ -1,0 +1,20 @@
+{
+  "dataset_id": "thelook",
+  "attempted_at_utc": "2026-12-06T15:29:34.270306+00:00",
+  "source_tables": [
+    "bigquery-public-data.thelook_ecommerce.users",
+    "bigquery-public-data.thelook_ecommerce.orders",
+    "bigquery-public-data.thelook_ecommerce.order_items",
+    "bigquery-public-data.thelook_ecommerce.products"
+  ],
+  "included_start": "2024-12-01",
+  "included_end_exclusive": "2026-12-01",
+  "query_file": "src/data/thelook_snapshot.sql",
+  "maximum_bytes_billed": 0,
+  "synthetic_behavior": true,
+  "is_fixture": false,
+  "status": "blocked",
+  "error_type": "DefaultCredentialsError",
+  "reason": "Your default credentials were not found. To set up Application Default Credentials, see https://cloud.google.com/docs/authentication/external/set-up-adc for more information.",
+  "results_available": false
+}
