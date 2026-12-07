@@ -86,6 +86,9 @@ def main():
     for result in results:
         for row in result['real_data_phases'].values():
             lines.append(f"| {result['dataset_id']} | `{row['command']}` | {row['exit_code']} | {row['runtime_seconds']:.2f} |")
+    for check in checks:
+        if check.get('warning_count',0):
+            lines.extend(['',f"Test warnings: {check['warning_count']}; categories: {', '.join(check['warning_categories'])}. Full diagnostic logs remain project-local under `results/private/`."])
     lines.extend(['','## Complete configured grids',''])
     for result in results:
         lines.extend([f"**{result['dataset_id']}**: three primary origins, budgets 5/10/20, {result['robustness_configurations']} robustness configurations; "

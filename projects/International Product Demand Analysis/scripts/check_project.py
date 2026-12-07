@@ -1,5 +1,6 @@
 """Isolated project checks without modifying shared repository CI workflows."""
 import subprocess
+import re
 import sys
 import time
 
@@ -21,6 +22,10 @@ def main():
         log.write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
         receipt={'check':name,'command':'python '+' '.join(args),'exit_code':result.returncode,
                  'runtime_seconds':time.perf_counter()-started,'completed_at':now()}
+        if name=='tests':
+            counts=re.findall(r'(\d+) warnings?\b',result.stdout)
+            receipt['warning_count']=int(counts[-1]) if counts else 0
+            receipt['warning_categories']=sorted(set(re.findall(r'\b(\w+Warning):',result.stdout)))
         receipts.append(receipt)
         print(f'{name}: exit {result.returncode}; {receipt["runtime_seconds"]:.2f}s',flush=True)
         if result.returncode:
