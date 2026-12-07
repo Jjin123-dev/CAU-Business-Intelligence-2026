@@ -38,7 +38,25 @@ def verified_video(dataset='uci'):
     folder=ROOT/'report' if dataset=='uci' else ROOT/'report'/dataset
     receipt=json_read(folder,'video_receipt')
     path=folder/'demo_walkthrough.mp4'
-    return bool(path.exists() and receipt.get('dataset_id')==dataset and receipt.get('sha256')==checksum(path))
+    if not (path.exists() and receipt.get('dataset_id')==dataset and receipt.get('sha256')==checksum(path)):
+        return False
+    sources=receipt.get('source_screenshots',[])
+    if not sources:
+        return False
+    rankings=ROOT/'results'/dataset
+    original=rankings/'recommendations.parquet'
+    revised=rankings/'revision_recommendations.parquet'
+    if not original.exists() or not revised.exists():
+        return False
+    original_sha,revised_sha=checksum(original),checksum(revised)
+    for source in sources:
+        screenshot=(ROOT/source.get('file','')).resolve()
+        if (ROOT.resolve() not in screenshot.parents or not screenshot.is_file() or
+            source.get('dataset_id')!=dataset or source.get('sha256')!=checksum(screenshot) or
+            source.get('source_recommendations_sha256')!=original_sha or
+            source.get('source_revised_recommendations_sha256')!=revised_sha):
+            return False
+    return True
 
 
 def verified_notebooks(dataset):
