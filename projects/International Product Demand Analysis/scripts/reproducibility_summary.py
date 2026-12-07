@@ -16,6 +16,9 @@ def study_receipt(dataset,tests,test_path,checks):
     phases=['prepare','analysis','validate','freeze','test','revision','robustness','local-history']
     if dataset=='thelook':
         phases.append('semantic')
+    for phase in ['uncertainty','association-operational','benchmark','snapshot-audit']:
+        if (folder/f'execution_{phase}.json').exists():
+            phases.append(phase)
     receipts={phase:json.loads((folder/f'execution_{phase}.json').read_text(encoding='utf-8')) for phase in phases}
     if any(row['exit_code']!=0 for row in receipts.values()):
         raise ValueError(f'{dataset}: required real-data phase did not succeed')

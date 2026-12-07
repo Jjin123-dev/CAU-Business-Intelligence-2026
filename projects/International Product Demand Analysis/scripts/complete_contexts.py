@@ -88,6 +88,24 @@ def complete(dataset):
             save_table(folder/'revision_summary.parquet',summarize_market_metrics(scoped))
             save_table(folder/'revision_period_summary.parquet',pd.concat([
                 summarize_market_metrics(part).assign(origin_id=oid) for oid,part in scoped.groupby('origin_id')],ignore_index=True))
+            upper=oracle[['origin_id','country','k','value']].rename(columns={'value':'oracle_value'})
+            regret=revised_evaluation[revised_evaluation.metric.eq('hit_rate')&revised_evaluation.method.isin(
+                ['global','local','hybrid','policy','policy_shrinkage','policy_mean'])].merge(upper,on=['origin_id','country','k'],validate='many_to_one')
+            regret['regret_pp']=100*(regret.oracle_value-regret.value)
+            save_table(folder/'policy_regret.parquet',regret)
+            availability_path=folder/'strategy_availability.parquet'
+            if availability_path.exists():
+                availability=pd.read_parquet(availability_path)
+                for index,item in availability.iterrows():
+                    if (item.origin_id,item.country) not in contexts:
+                        continue
+                    ranking=rankings[rankings.origin_id.eq(item.origin_id)&rankings.country.eq(item.country)&rankings.method.eq(item.method)]
+                    availability.loc[index,'actual_method']=ranking.actual_method.iloc[0]
+                    availability.loc[index,'directly_applicable']=ranking.actual_method.eq(item.method).all()
+                    availability.loc[index,'fallback']=ranking.fallback.any()
+                    reasons=ranking.fallback_reason.dropna()
+                    availability.loc[index,'reason']=str(reasons.iloc[0]) if len(reasons) else ''
+                save_table(availability_path,availability)
     json_write(folder/'context_completion.json',{'dataset_id':dataset,'completed_at':now(),
         'added_contexts':list(contexts.values()),'nonempty_target_denominators_changed':False,
         'definition':'Real historical global rankings for validation-only markets; zero future targets remain undefined, not zero performance.'})

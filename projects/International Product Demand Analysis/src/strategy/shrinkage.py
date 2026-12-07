@@ -40,5 +40,5 @@ def choose_shrunk(evidence, *, uncertainty=True, margin=.005, min_clusters=10):
     best=max(v for v,_ in eligible)
     for method in ['local','hybrid']:
         if any(m==method and value>=best-margin for value,m in eligible):
-            return method,'Shrunk paired validation advantage; '+('one standard error deducted' if uncertainty else 'posterior mean sensitivity')
+            return method,'Shrunk paired validation advantage; '+('one standard error deducted' if uncertainty else 'mean-only sensitivity')
     raise AssertionError('No policy candidate')

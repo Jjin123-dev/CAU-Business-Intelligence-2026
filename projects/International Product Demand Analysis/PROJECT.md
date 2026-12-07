@@ -1067,7 +1067,7 @@ The final contribution is a Business Intelligence framework that helps internati
 
 ## 30. Revised comparative methodology
 
-The original policy remains a baseline. The principal evidence-aware policy uses paired per-market validation hit differences, a zero-gain prior of 50 effective customer clusters, at least ten validation clusters, historical eligibility and a 0.5 percentage-point practical margin after deducting one cluster-robust standard error. A posterior-mean sensitivity omits the uncertainty penalty. Local wins a simplicity tie within the practical margin. These settings are declared before revised test execution; test results never select them.
+The original policy remains a baseline. The principal evidence-aware policy uses paired per-market validation hit differences, a zero-gain prior of 50 effective customer clusters, at least ten validation clusters, historical eligibility and a 0.5 percentage-point practical margin after deducting one cluster-robust standard error. A shrunk-mean sensitivity omits the uncertainty penalty. Local wins a simplicity tie within the practical margin. These settings are declared before revised test execution; test results never select them.
 
 Compare always global, local with explicit fallback, always hybrid, original policy, both revised policies and an unattainable hindsight oracle. The oracle chooses the best global/local/hybrid separately per held-out market, origin and K; policy regret uses that same action set. Report selections by market, period and training support. Simpler strategies may outperform adaptation.
 
