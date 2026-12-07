@@ -54,7 +54,7 @@ python -m scripts.run_revision --dataset uci
 python -m scripts.benchmark_methods --dataset uci
 python -m scripts.association_fallbacks --dataset uci
 python -m scripts.run_evaluation --dataset uci --phase robustness
-python -m scripts.run_evaluation --dataset uci --phase local-history --workers 1
+python -m scripts.run_evaluation --dataset uci --phase local-history --workers 3
 python -m scripts.summarize_volume_sensitivity --dataset uci
 python -m scripts.validate_revision --dataset uci
 python -m scripts.build_dashboard_artifacts --dataset uci
@@ -63,6 +63,15 @@ python -m scripts.build_dashboard_artifacts --dataset uci
 ```
 
 Replace `uci` with `thelook` for the second dataset. Its dates come from `results/thelook/origins.json`. `--phase all` runs validation, freeze, test, robustness and local history; the separate revision, validation and publication commands are still needed. Full history grids are computationally substantial. All five sizes and ten seeds remain in scope. Memory-aware workers, compatible caches and atomic checkpoints permit resuming interrupted runs.
+
+For TheLook, also run these commands after preparation and chronological evaluation, before publishing its artifact manifest:
+
+```powershell
+python -m scripts.audit_thelook_snapshot
+python -m scripts.semantic_sensitivity
+```
+
+The first audits timestamp/status consistency, inventory relationships and distinct item units. The second evaluates the separately labeled placed-intent definition alongside gross delivered demand. The worker count above is a request: the memory guard records and uses the feasible count without reducing the experiment grid.
 
 The revision compares weighting schemes, UK exclusion, a non-UK-trained baseline, original/improved policies, hindsight policy regret, continuous product/category transfer, greedy coverage, cold-start fallbacks, duplicate handling and paired uncertainty. Settings are declared in the methodology document, without tuning on test results. Earlier UCI findings were known, so this is reanalysis rather than independent confirmation.
 
