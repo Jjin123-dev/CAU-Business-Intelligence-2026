@@ -308,7 +308,8 @@ def main():
         raise
     finally:
         receipt.update(completed_at=now(),runtime_seconds=time.perf_counter()-started)
-        json_write(ROOT/'results'/args.dataset/'execution_revision.json',receipt)
+        phase='uncertainty' if args.uncertainty_only else 'revision'
+        json_write(ROOT/'results'/args.dataset/f'execution_{phase}.json',receipt)
 
 
 if __name__=='__main__':
