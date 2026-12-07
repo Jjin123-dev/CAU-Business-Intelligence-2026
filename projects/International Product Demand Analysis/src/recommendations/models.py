@@ -377,7 +377,8 @@ class MarketModel:
             for i, g in zip(idx, gains):
                 scores[i] = g
         else:
-            idx = [int(i) for i in sorted_indices(scores, self.products) if scores[i] > 0][:k]
+            positive=np.flatnonzero(scores>0)
+            idx=positive[sorted_indices(scores[positive],self.products[positive])[:k]].tolist()
             fill_score = scores if actual=='global_no_uk' else glob
             idx.extend(int(i) for i in self.global_rank
                        if i not in idx and fill_score[i] > 0 and len(idx) < k)
@@ -451,7 +452,8 @@ class MarketModel:
         allowed = np.ones(len(self.products), dtype=bool)
         if novel:
             allowed[profile] = False
-        idx = [int(i) for i in sorted_indices(scores,self.products) if allowed[i] and scores[i] > 0][:k]
+        positive=np.flatnonzero(allowed & (scores>0))
+        idx=positive[sorted_indices(scores[positive],self.products[positive])[:k]].tolist()
         fills = 0
         for i in self.global_rank:
             if len(idx) >= k:
