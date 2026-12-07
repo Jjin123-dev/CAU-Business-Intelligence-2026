@@ -34,20 +34,6 @@
       "captured_at": "2026-12-07T10:01:51.092278+00:00"
     },
     {
-      "file": "report/screenshots/03_uci_UCI-3_France_assortment_planner.png",
-      "sha256": "c00dd669875bd50a1a16f170cedd4e7a5378c55494d6145bc3afe1a32748bc35",
-      "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
-      "source_revised_recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
-      "strategy": "policy_shrinkage",
-      "module": "Assortment planner",
-      "dataset_id": "uci",
-      "origin_id": "UCI-3",
-      "country": "France",
-      "anchor": "20725",
-      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Assortment+planner&strategy=policy_shrinkage&anchor=20725",
-      "captured_at": "2026-12-07T10:01:55.749937+00:00"
-    },
-    {
       "file": "report/screenshots/04_uci_UCI-3_France_collective_purchasing_intelligence.png",
       "sha256": "781ee6d196522ddf1476b069800f886140d4faeaee2507804827a24390011679",
       "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
@@ -74,20 +60,6 @@
       "anchor": "20725",
       "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Product+relationships&strategy=policy_shrinkage&anchor=20725",
       "captured_at": "2026-12-07T10:02:05.347436+00:00"
-    },
-    {
-      "file": "report/screenshots/06_uci_UCI-3_France_strategy_evaluation.png",
-      "sha256": "6fc6c6b3bcd9ef2cc6d1820b23cd922da0b693adcf5ea0f4b4d5ec0e8df9d971",
-      "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
-      "source_revised_recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
-      "strategy": "policy_shrinkage",
-      "module": "Strategy evaluation",
-      "dataset_id": "uci",
-      "origin_id": "UCI-3",
-      "country": "France",
-      "anchor": "20725",
-      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Strategy+evaluation&strategy=policy_shrinkage&anchor=20725",
-      "captured_at": "2026-12-07T10:02:09.469076+00:00"
     },
     {
       "file": "report/screenshots/07_uci_UCI-3_France_data_quality_and_limitations.png",
@@ -146,20 +118,6 @@
       "captured_at": "2026-12-07T10:56:02.543393+00:00"
     },
     {
-      "file": "report/screenshots/03_thelook_THELOOK-3_China_assortment_planner.png",
-      "sha256": "a1d0ba7a35aa0d8a1976e7a8493575cd8461e269d86738c0f7630bfdb89a1436",
-      "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
-      "source_revised_recommendations_sha256": "ea7ccb1a67db5409aef949aefb6e4f843fa36f5e581f445c2bdb60473ee8410d",
-      "strategy": "policy_shrinkage",
-      "module": "Assortment planner",
-      "dataset_id": "thelook",
-      "origin_id": "THELOOK-3",
-      "country": "China",
-      "anchor": "8475",
-      "url": "http://127.0.0.1:8501/?dataset=thelook&origin=THELOOK-3&country=China&module=Assortment+planner&strategy=policy_shrinkage&anchor=8475",
-      "captured_at": "2026-12-07T10:56:06.533423+00:00"
-    },
-    {
       "file": "report/screenshots/04_thelook_THELOOK-3_China_collective_purchasing_intelligence.png",
       "sha256": "640da5a1d5cb4ef64ba9d92e125c5f0cb3a314eff9b1abfcfa2b19a67cfdb90c",
       "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
@@ -188,20 +146,6 @@
       "captured_at": "2026-12-07T10:56:15.416843+00:00"
     },
     {
-      "file": "report/screenshots/06_thelook_THELOOK-3_China_strategy_evaluation.png",
-      "sha256": "30d9428867313a76868d9285a2b9fdcca268dee9a07576dd9487d052df6c58e9",
-      "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
-      "source_revised_recommendations_sha256": "ea7ccb1a67db5409aef949aefb6e4f843fa36f5e581f445c2bdb60473ee8410d",
-      "strategy": "policy_shrinkage",
-      "module": "Strategy evaluation",
-      "dataset_id": "thelook",
-      "origin_id": "THELOOK-3",
-      "country": "China",
-      "anchor": "8475",
-      "url": "http://127.0.0.1:8501/?dataset=thelook&origin=THELOOK-3&country=China&module=Strategy+evaluation&strategy=policy_shrinkage&anchor=8475",
-      "captured_at": "2026-12-07T10:56:19.390119+00:00"
-    },
-    {
       "file": "report/screenshots/07_thelook_THELOOK-3_China_data_quality_and_limitations.png",
       "sha256": "8f0aac2b2b1ae7f370ae076b92b47cdcfbd36ef6626eb31d7a14467c7881b076",
       "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
@@ -228,6 +172,62 @@
       "anchor": "8475",
       "url": "http://127.0.0.1:8501/?dataset=thelook&origin=THELOOK-3&country=Colombia&module=Assortment+planner&strategy=policy_shrinkage&anchor=8475",
       "captured_at": "2026-12-07T10:56:29.962022+00:00"
+    },
+    {
+      "file": "report/screenshots/06_uci_UCI-3_France_strategy_evaluation.png",
+      "sha256": "1b10e506f61e521b22fcc5658a6df04f0d7ece9500ab50bf91730eab5954cd71",
+      "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
+      "source_revised_recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
+      "strategy": "policy_shrinkage",
+      "module": "Strategy evaluation",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=uci&origin=UCI-3&country=France&module=Strategy+evaluation&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:13:32.599377+00:00"
+    },
+    {
+      "file": "report/screenshots/06_thelook_THELOOK-3_China_strategy_evaluation.png",
+      "sha256": "8c4b85d7d42c7a70ebf052eafe20d842106fa634bb93090baf8f6b74b2871d52",
+      "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
+      "source_revised_recommendations_sha256": "ea7ccb1a67db5409aef949aefb6e4f843fa36f5e581f445c2bdb60473ee8410d",
+      "strategy": "policy_shrinkage",
+      "module": "Strategy evaluation",
+      "dataset_id": "thelook",
+      "origin_id": "THELOOK-3",
+      "country": "China",
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=thelook&origin=THELOOK-3&country=China&module=Strategy+evaluation&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:13:42.201431+00:00"
+    },
+    {
+      "file": "report/screenshots/03_uci_UCI-3_France_assortment_planner.png",
+      "sha256": "360ee1abd8b02565b3de0163bbf30c587caf1a6c7ec39fa5829de5b49fce0738",
+      "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
+      "source_revised_recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
+      "strategy": "policy_shrinkage",
+      "module": "Assortment planner",
+      "dataset_id": "uci",
+      "origin_id": "UCI-3",
+      "country": "France",
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=uci&origin=UCI-3&country=France&module=Assortment+planner&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:14:24.936397+00:00"
+    },
+    {
+      "file": "report/screenshots/03_thelook_THELOOK-3_China_assortment_planner.png",
+      "sha256": "4210895f06cb2321548c165770ee956c14dc6f21e694fad63eb98f43f313648f",
+      "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
+      "source_revised_recommendations_sha256": "ea7ccb1a67db5409aef949aefb6e4f843fa36f5e581f445c2bdb60473ee8410d",
+      "strategy": "policy_shrinkage",
+      "module": "Assortment planner",
+      "dataset_id": "thelook",
+      "origin_id": "THELOOK-3",
+      "country": "China",
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=thelook&origin=THELOOK-3&country=China&module=Assortment+planner&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:14:30.427119+00:00"
     }
   ]
 }

@@ -1088,3 +1088,11 @@ Checkpoint identities include effective code/configuration, preprocessing/source
 The manager-facing workflow selects dataset, market, campaign and slots; explains the recommended strategy and evidence; displays featured products; compares global/local/hybrid; and exports exactly the displayed list. Detailed diagnostics remain in research views. Displayed small community groups are suppressed; anonymized personal examples omit historical purchase profiles.
 
 Deliver a concise combined research narrative, technical appendix, figures, four executed notebooks per dataset, updated presentation and genuine application captures/video. Provide isolated project checks instead of modifying shared CI. The methodology document records operational assumptions, and execution receipts establish completed work separately. Earlier UCI results informed this revision; describe the revised UCI study as reanalysis, not untouched confirmation.
+
+## 31. Final evaluation interpretation
+
+The [final research audit](report/evaluation_audit.md) records evidence for each question/hypothesis, confirmed corrections and remaining limits. Additional catalog, customer-concentration and higher-replicate uncertainty checks are exploratory diagnostics on fixed predictions, not new validation-selected strategies.
+
+Use the term **global/local/hybrid hindsight bound**. It cannot bound methods outside that family. The original policy can consider behavioral recommendations; the revised policies select only among the three popularity actions. K=10 policy decisions are reused at K=5 and K=20. The implemented revised score is `w*g - s`, using the unshrunk cluster-robust standard error; this is a conservative operational score rather than calibrated inference on the shrunk mean.
+
+Report no-target contexts separately from observed decisions, and report unavailable macro intervals explicitly. Treat theLook as a sparse synthetic stress test: random, catalog-ceiling and test-informed diagnostic lists clarify product-level performance, while category coverage remains a separate task. Preserve negative sensitivities and customer concentration evidence; no commercial, cultural or causal generalization follows from implementation completion.

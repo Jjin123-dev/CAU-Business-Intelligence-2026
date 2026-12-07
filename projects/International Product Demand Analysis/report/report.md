@@ -25,7 +25,7 @@ For TheLook, final order status would reveal future outcomes at creation time. I
 
 The study retains seven research questions about market demand, global representation, localization, sparse-history hybrids, collective behavior, associations and temporal stability. Expectations H1–H7 are investigated rather than assumed true.
 
-UCI has three two-month validation/test pairs in 2011. TheLook has independent tests in March–April, July–August and November–December 2023, with a 2022 initial history. Intervals are half-open and contain complete baskets; the incomplete final month is excluded. Each recommendation is fitted before its test campaign. Hyperparameters, eligibility and policy choices use training/validation only. Earlier UCI findings motivated the revision, so the revised UCI analysis is reanalysis rather than untouched confirmation.
+UCI has three two-month validation/test pairs in 2011. TheLook has non-overlapping test windows in March–April, July–August and November–December 2023, with a 2022 initial history. Intervals are half-open and contain complete baskets; the incomplete final month is excluded. Each recommendation is fitted before its test campaign. Hyperparameters, eligibility and policy choices use training/validation only. Earlier UCI findings motivated the revision, so the revised UCI analysis is reanalysis rather than untouched confirmation.
 
 Global and local popularity use distinct-order penetration. Hybrids shrink local evidence toward global patterns. Customer communities use normalized customer/product profiles, SVD and K-means; cross-market transfer instead combines related markets' purchasing distributions. The revised continuous approach uses normalized square-root distributions, reliable donors and local shrinkage. Category similarity is available only in TheLook; UCI has no verified category field. Basket rules and item CF provide separate complementary-product and personalized tasks. These methods use collective purchases, without asserting social connections or influence.
 
@@ -52,7 +52,7 @@ All results below use K=10 and include operational fallbacks. Order-weighted res
 | Category similarity | 45.090 | 41.418 |
 | Global greedy coverage | 49.524 | 44.399 |
 | Local greedy coverage | 48.014 | 44.974 |
-| Hindsight bound (unattainable) | 48.899 | 43.230 |
+| Global/local/hybrid hindsight bound (unattainable) | 48.899 | 43.230 |
 
 The evidence-aware policy differs from global by +0.78 percentage points (pointwise 95% paired interval +0.53 to +1.07). The original policy differs by +0.54 percentage points (pointwise 95% paired interval +0.29 to +0.80). Always-local and hybrid results remain essential checks: a more elaborate decision rule is useful only if its choices improve the intended market objective, rather than merely changing selection frequencies.
 
@@ -75,13 +75,17 @@ Relative to the original policy, the revised policy changes order-weighted cover
 | Category similarity | 0.089 | 0.089 |
 | Global greedy coverage | 0.028 | 0.045 |
 | Local greedy coverage | 0.065 | 0.080 |
-| Hindsight bound (unattainable) | 0.103 | 0.089 |
+| Global/local/hybrid hindsight bound (unattainable) | 0.103 | 0.089 |
 
 The evidence-aware policy differs from global by +0.00 percentage points (pointwise 95% paired interval +0.00 to +0.00). Continuous product similarity differs by +0.02 percentage points (pointwise 95% paired interval -0.04 to +0.08). Sparse, largely small baskets and synthetic purchasing generation can limit what collective models learn. These outcomes test the workflow under another structure; they do not confirm or refute real national purchasing preferences.
 
 TheLook's revised policy retains global for every evaluated market-origin decision and provides no improvement over that fixed strategy. Absolute hit counts are very small: a few additional covered baskets can create large relative changes. Interpret absolute effects, support and intervals rather than claiming commercial success from a relative percentage.
 
 ![Comparison of order-weighted and equal-market outcomes](figures/revised_comparison.png)
+
+Global popularity covers 5 of 11,199 test orders; local covers 6, hybrid 4, continuous product similarity 7 and local greedy 9. A uniform random ten-product list drawn without replacement from each historical catalog would cover 5.62 orders in expectation (0.050%). Thus near-zero historical-popularity performance is plausible at this scale; these counts provide no convincing evidence of learned product preference.
+
+The placed-intent sensitivity gives global 0.062% and local 0.040%. The ordering reverses while absolute coverage remains very low. TheLook is best treated as a stress test of sparse synthetic purchasing and a useful secondary analytical environment, not independent commercial validation.
 
 ## Does UK dominance change the conclusion?
 
@@ -93,6 +97,10 @@ TheLook's revised policy retains global for every evaluated market-origin decisi
 | non_UK | macro | 45.204 | 2.949 | 2.387 | 2.658 |
 | UK | micro | 41.316 | 0.562 | 0.108 | -16.019 |
 | UK | macro | 41.316 | 0.562 | 0.108 | -16.019 |
+
+The non-UK local gain represents 108 additional covered orders out of 1,008. Pooled gains are positive in 7 non-UK markets and negative in 3; many other markets share the global fallback. Germany and France contribute 77 of the 108 net additional hits. This is a concentrated retailer-specific pattern, not a uniform national effect. Excluding EIRE leaves a +11.56 percentage-point local gain; excluding the largest gain-contributing customer leaves +10.33 points with predictions fixed.
+
+EIRE has 160 test orders from only 3 identified customers plus anonymous orders. One customer accounts for 67.5% of its orders. Its local gain changes from +6.25 to -9.62 points when its largest gain-contributing customer is excluded. This diagnostic was selected after observing outcomes; it is a concentration warning, not a new fitted model or causal estimate.
 
 Compare the local/hybrid gains across all orders, non-UK orders and equal-market weighting before recommending a universal localization policy. The separate non-UK-trained global baseline tests dominant-market influence without changing the test population. Macro outcomes emphasize smaller markets; they can also be sensitive to sparse markets and therefore belong alongside support groups and uncertainty. No test demand was artificially balanced.
 
@@ -116,6 +124,8 @@ In UCI's 200–999 historical-order band, hybrid hit rate is 58.00% versus globa
 
 The original policy can fall back even when pooled validation gains are positive because its monthly minimum and stability conditions are not met. The revised policy replaces hard monthly agreement with shrinkage and a paired uncertainty penalty, while still rejecting unsupported local methods. The mean-only comparison separates uncertainty conservatism from shrinkage itself. Neither higher localization frequency nor a lower hindsight gap establishes future commercial value. Market-level evidence, support bands and policy regret are provided in the technical appendices.
 
+The full decision counts include contexts without test orders. uci: 79 global, 5 hybrid across 84 observed contexts, plus 44 without test orders. thelook: 37 global across 37 observed contexts, plus 2 without test orders. Revised policy selection at K=10 is reused at K=5 and K=20 and only considers global/local/hybrid. Therefore the experiment does not establish the best budget-specific policy or adaptation over greedy and continuous methods. The revised policy's improvement over the original does not justify its complexity against always-local.
+
 ## Are collective relationships useful?
 
 | Dataset | Origin | k | Silhouette | Mean seed ARI |
@@ -126,6 +136,8 @@ The original policy can fall back even when pooled validation gains are positive
 | thelook | THELOOK-1 | 4 | 0.027 | 0.000 |
 | thelook | THELOOK-2 | 4 | 0.025 | 0.000 |
 | thelook | THELOOK-3 | 4 | 0.024 | 0.000 |
+
+Against local popularity, continuous product similarity changes order-weighted hit rate by -0.35 percentage points (exploratory 95% paired interval -0.63 to -0.07); customer communities change it by -1.05 points (-1.53 to -0.59). These fixed-prediction 5,000-replicate contrasts were added after outcome inspection. Improving on global alone does not establish additional value beyond geographic popularity. Equal-market superiority cannot be inferred from the unavailable full-population macro bounds.
 
 Silhouette and seed ARI describe different properties: separation and reproducibility. Weak values do not support claims of natural customer segments. Continuous market similarity avoids imposing discrete clusters, but related markets need not improve the featured list. Its UCI order-weighted difference is +1.21 percentage points (pointwise 95% paired interval +0.75 to +1.75); TheLook's is +0.02 percentage points (pointwise 95% paired interval -0.04 to +0.08). Category-level transfer, cosine transfer and global baselines remain visible even when they outperform the newer method.
 
@@ -171,6 +183,10 @@ uci: hybrid has lower mean seed standard deviation than local in 3 of 3 shared s
 
 ## Implications and limits
 
+All 40 of 40 pooled all-market/non-UK macro bounds are unavailable. The fixed-market bootstrap correctly rejects a replicate when any market is absent, and separately withholds bounds below 30 clusters in any market. Increasing replicates cannot supply missing market support. Macro point estimates remain descriptive. Independent 5,000-replicate checks change the selected micro interval endpoints by at most 0.040 percentage points relative to 1,000 replicates; seed 43 gives the same substantive interpretation.
+
+TheLook's identical observed hit differences can produce [0, 0] intervals. This does not establish future or practical equivalence. Its sparse discordant hits also weaken normal approximations despite a large total customer count. Additional pointwise policy/greedy contrasts are outside the 120-comparison simultaneous family per dataset.
+
 Use a global assortment when local history is absent, method eligibility is not met, or paired validation does not justify a practical change. Consider local or hybrid lists when supported purchasing differences persist and validate better on the market objective. A manager focused on representing distinct baskets should also compare greedy coverage, independently of whether the list is global or localized. Similarity and communities deserve adoption only when they improve later outcomes, not because their visualizations appear convincing.
 
 Pointwise intervals use 1,000 paired customer-cluster bootstrap replicates; customers remain linked across origins, and anonymous orders are singletons. Simultaneous normal-approximation family bounds in the appendix help qualify exploratory comparisons. Low-support intervals, unobserved dependence among anonymous purchases and only three campaigns limit precision. Confidence within these recorded populations is distinct from uncertainty about another retailer. Country/category snapshot histories, exposure, inventory and merchandising interventions are unavailable. Recorded value is neither profit nor incremental revenue.
@@ -179,4 +195,4 @@ The answer to the main question is conditional: localization is useful when suff
 
 ## Evidence and reproducibility
 
-Full tables: [UCI appendix](technical_appendix.md), [TheLook appendix](thelook/technical_appendix.md). Methods: [declared revision protocol](revision_methodology.md). Execution and tests: [reproducibility](reproducibility.md). Source fingerprints, exact dates, exclusions, complete grids and independent arithmetic checks remain in `results/<dataset>/`. The README gives complete acquisition, execution and app commands.
+Full tables: [UCI appendix](technical_appendix.md), [TheLook appendix](thelook/technical_appendix.md). The [final research audit](evaluation_audit.md) maps every question/hypothesis to evidence and records corrections and limitations. Methods: [declared revision protocol](revision_methodology.md). Execution and tests: [reproducibility](reproducibility.md). Source fingerprints, exact dates, exclusions, complete grids and independent arithmetic checks remain in `results/<dataset>/`. The README gives complete acquisition, execution and app commands.

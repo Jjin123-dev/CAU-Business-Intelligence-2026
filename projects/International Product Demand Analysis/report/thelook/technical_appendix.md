@@ -2,9 +2,21 @@
 
 All tables derive from this dataset only. Undefined values are not zeros. Filters below select representative displays; full artifacts retain all rows.
 
-Source manifest SHA-256: `0599a87df54aa7c1dcd608a6aa80671c59dd6a429b775ef28cea37aabbd7406f`.
+Source manifest SHA-256: `881e7a54655883371c8f8445a90efd31227f7dbeb83ec73381461878bcb64fc0`.
 
-Paired intervals are pointwise percentile bootstrap bounds. Simultaneous bounds use a Bonferroni normal approximation with cluster-robust influence standard errors; fewer than 30 clusters have no such bound. Both remain assumption-dependent exploratory summaries.
+Paired intervals are pointwise percentile bootstrap bounds. Simultaneous bounds use a Bonferroni normal approximation over the 120 global-baseline method/budget/population/weighting contrasts in revision_uncertainty per dataset. Other contrasts are pointwise exploratory analyses outside this family. Sparse discordant theLook outcomes weaken normal approximations.
+
+All 40 of 40 pooled all-market/non-UK macro bounds are unavailable. The fixed-market bootstrap correctly rejects a replicate when any market is absent, and separately withholds bounds below 30 clusters in any market. Increasing replicates cannot supply missing market support. Macro point estimates remain descriptive. Independent 5,000-replicate checks change the selected micro interval endpoints by at most 0.000 percentage points relative to 1,000 replicates; seed 43 gives the same substantive interpretation.
+
+Bonferroni normal bounds use a family of 120 method/budget/population/weighting contrasts per dataset against global. Additional policy, greedy and cross-dataset contrasts remain pointwise exploratory comparisons outside that family. Normal approximations are weak for theLook's few discordant hits, even when total customer support is large. A [0, 0] interval means all observed paired hit differences are zero; it does not prove identical rankings, future equality or practical equivalence. No equivalence margin was specified. Intervals condition on the fitted rankings and omit refitting, selection and temporal-shock uncertainty.
+
+The decision counts include 2 contexts without test orders. Among 37 contexts with observed targets, 37 choose global. Policies are selected at K=10 and reused at K=5 and K=20, so these are budget-transfer sensitivities rather than separately optimized policies. Revised selection considers only global, local and hybrid popularity; it does not test adaptation over greedy or continuous similarity methods. The K=10 validation estimate and hybrid tuning share validation data, which can make selection evidence optimistic.
+
+For m validation customer clusters, w=m/(m+50), raw paired gain g and its cluster-robust standard error s, the evidence-aware score is w*g - s. The penalty uses the **unshrunk** standard error; it is deliberately more conservative than w*(g-s). It is not a standard error or confidence bound for the shrunk estimate. The 50-cluster prior, ten-cluster minimum and 0.5-point margin are operational assumptions, not calibrated significance or financial break-even rules. No thresholds were tuned during this audit.
+
+Requested-budget applicability is in budget_availability. strategy_availability is a legacy stored-ranking diagnostic; its flag does not establish a completely filled, fallback-free requested assortment.
+
+[Full research audit and hypothesis assessment](../evaluation_audit.md)
 
 ## Revision period summary
 
@@ -1172,3 +1184,129 @@ First 60 of 156 rows; complete tables remain in the dataset results directory.
 | thelook | THELOOK-1 | Belgium | hybrid_adaptive | 20 | 20 | 10 | 2.155 | 0.130 | Recorded category breadth of the proposed assortment; static labels, no causal utility or optimal diversity claim. |
 
 First 60 of 1,521 rows; complete tables remain in the dataset results directory.
+
+## Audit catalog diagnostics
+
+| dataset_id | origin_id | country | k | diagnostic | test_orders | covered_orders | hit_rate | historical_catalog_size | test_catalog_size | warm_product_order_share | historical_catalog_ceiling | uniform_random_expected_hit | mean_distinct_basket | historical_singleton_product_share | historical_top10_product_order_share | historical_max_product_orders | repeat_customer_product_order_share | interpretation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| thelook | THELOOK-1 | ALL | 10 | hindsight_top_popularity | 2589 | 22 | 0.008 | 13369 | 3578 | 0.473 | 0.568 | 0.001 | 1.469 | 0.721 | 0.003 | 6 | 0.000 | Retrospective diagnostic on the fixed historical catalog. Greedy is a heuristic, not an exact optimal bound. |
+| thelook | THELOOK-1 | ALL | 10 | hindsight_greedy | 2589 | 22 | 0.008 | 13369 | 3578 | 0.473 | 0.568 | 0.001 | 1.469 | 0.721 | 0.003 | 6 | 0.000 | Retrospective diagnostic on the fixed historical catalog. Greedy is a heuristic, not an exact optimal bound. |
+| thelook | THELOOK-2 | ALL | 10 | hindsight_top_popularity | 3412 | 30 | 0.009 | 17162 | 4530 | 0.590 | 0.672 | 0.000 | 1.445 | 0.614 | 0.002 | 6 | 0.000 | Retrospective diagnostic on the fixed historical catalog. Greedy is a heuristic, not an exact optimal bound. |
+| thelook | THELOOK-2 | ALL | 10 | hindsight_greedy | 3412 | 30 | 0.009 | 17162 | 4530 | 0.590 | 0.672 | 0.000 | 1.445 | 0.614 | 0.002 | 6 | 0.000 | Retrospective diagnostic on the fixed historical catalog. Greedy is a heuristic, not an exact optimal bound. |
+| thelook | THELOOK-3 | ALL | 10 | hindsight_top_popularity | 5198 | 32 | 0.006 | 20879 | 6611 | 0.722 | 0.786 | 0.000 | 1.437 | 0.498 | 0.002 | 8 | 0.000 | Retrospective diagnostic on the fixed historical catalog. Greedy is a heuristic, not an exact optimal bound. |
+| thelook | THELOOK-3 | ALL | 10 | hindsight_greedy | 5198 | 32 | 0.006 | 20879 | 6611 | 0.722 | 0.786 | 0.000 | 1.437 | 0.498 | 0.002 | 8 | 0.000 | Retrospective diagnostic on the fixed historical catalog. Greedy is a heuristic, not an exact optimal bound. |
+
+## Audit category diagnostics
+
+| dataset_id | origin_id | country | history_categories | test_categories | category_total_variation | historical_top3_category_hit | test_orders | interpretation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| thelook | THELOOK-1 | ALL | 26 | 26 | 0.023 | 0.265 | 2589 | Separate category task with three category slots, not comparable to product hit rate@10. |
+| thelook | THELOOK-2 | ALL | 26 | 26 | 0.024 | 0.261 | 3412 | Separate category task with three category slots, not comparable to product hit rate@10. |
+| thelook | THELOOK-3 | ALL | 26 | 26 | 0.027 | 0.271 | 5198 | Separate category task with three category slots, not comparable to product hit rate@10. |
+
+## Audit gain concentration
+
+| dataset_id | country | method | k | test_orders | clusters | identified_customers | global_covered_orders | covered_orders | net_additional_covered_orders | gain_pp | top_customer_order_share | top3_customer_order_share | top_customer_net_gain | top3_customer_net_gain | gain_without_top_gain_customer_pp | interpretation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| thelook | ALL | local | 10 | 11199 | 10516 | 10516 | 5 | 6 | 1 | 0.009 | 0.000 | 0.001 | 1 | 3 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | local | 10 | 10706 | 10059 | 10059 | 5 | 6 | 1 | 0.009 | 0.000 | 0.001 | 1 | 3 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | hybrid | 10 | 11199 | 10516 | 10516 | 5 | 4 | -1 | -0.009 | 0.000 | 0.001 | 1 | 1 | -0.018 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | hybrid | 10 | 10706 | 10059 | 10059 | 5 | 4 | -1 | -0.009 | 0.000 | 0.001 | 1 | 1 | -0.019 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | policy | 10 | 11199 | 10516 | 10516 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | policy | 10 | 10706 | 10059 | 10059 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | policy_shrinkage | 10 | 11199 | 10516 | 10516 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | policy_shrinkage | 10 | 10706 | 10059 | 10059 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | policy_mean | 10 | 11199 | 10516 | 10516 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | policy_mean | 10 | 10706 | 10059 | 10059 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | greedy_global | 10 | 11199 | 10516 | 10516 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | greedy_global | 10 | 10706 | 10059 | 10059 | 5 | 5 | 0 | 0.000 | 0.000 | 0.001 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | greedy_local | 10 | 11199 | 10516 | 10516 | 5 | 9 | 4 | 0.036 | 0.000 | 0.001 | 1 | 3 | 0.027 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | greedy_local | 10 | 10706 | 10059 | 10059 | 5 | 8 | 3 | 0.028 | 0.000 | 0.001 | 1 | 3 | 0.019 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | ALL | similarity_product | 10 | 11199 | 10516 | 10516 | 5 | 7 | 2 | 0.018 | 0.000 | 0.001 | 1 | 3 | 0.009 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| thelook | non_UK | similarity_product | 10 | 10706 | 10059 | 10059 | 5 | 7 | 2 | 0.019 | 0.000 | 0.001 | 1 | 3 | 0.009 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+
+## Audit policy contexts
+
+| dataset_id | policy | selected_method | has_test_orders | contexts |
+| --- | --- | --- | --- | --- |
+| thelook | policy_mean | global | False | 2 |
+| thelook | policy_mean | global | True | 37 |
+| thelook | policy_shrinkage | global | False | 2 |
+| thelook | policy_shrinkage | global | True | 37 |
+
+## Audit bootstrap sensitivity
+
+| dataset_id | method | comparator | aggregation | scope | k | difference | lower | upper | valid_replicates | clusters | minimum_market_clusters | replicates | seed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| thelook | local | global | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | local | global | micro | all | 10 | 0.000 | -0.000 | 0.001 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | local | global | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | hybrid | global | micro | all | 10 | -0.000 | -0.000 | 0.000 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | hybrid | global | micro | all | 10 | -0.000 | -0.000 | 0.000 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | hybrid | global | micro | all | 10 | -0.000 | -0.000 | 0.000 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | policy_shrinkage | global | micro | all | 10 | 0.000 | 0.000 | 0.000 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | policy_shrinkage | global | micro | all | 10 | 0.000 | 0.000 | 0.000 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | policy_shrinkage | global | micro | all | 10 | 0.000 | 0.000 | 0.000 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | policy_shrinkage | local | micro | all | 10 | -0.000 | -0.001 | 0.000 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | policy_shrinkage | local | micro | all | 10 | -0.000 | -0.001 | 0.000 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | policy_shrinkage | local | micro | all | 10 | -0.000 | -0.001 | 0.000 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | greedy_global | global | micro | all | 10 | 0.000 | 0.000 | 0.000 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | greedy_global | global | micro | all | 10 | 0.000 | 0.000 | 0.000 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | greedy_global | global | micro | all | 10 | 0.000 | 0.000 | 0.000 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | similarity_product | global | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | similarity_product | global | micro | all | 10 | 0.000 | -0.000 | 0.001 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | similarity_product | global | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | similarity_product | local | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | similarity_product | local | micro | all | 10 | 0.000 | -0.000 | 0.001 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | similarity_product | local | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | behavioral | local | micro | all | 10 | -0.000 | -0.001 | 0.000 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | behavioral | local | micro | all | 10 | -0.000 | -0.001 | 0.000 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | behavioral | local | micro | all | 10 | -0.000 | -0.001 | 0.000 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | greedy_local | local | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 42 |
+| thelook | greedy_local | local | micro | all | 10 | 0.000 | -0.000 | 0.001 | 5000 | 10516 | 10516 | 5000 | 42 |
+| thelook | greedy_local | local | micro | all | 10 | 0.000 | -0.000 | 0.001 | 1000 | 10516 | 10516 | 1000 | 43 |
+| thelook | local | global | macro | all | 10 | 0.000 | undefined | undefined | 953 | 10516 | 3 | 1000 | 42 |
+
+## Assortment coverage corrections
+
+| dataset_id | origin_id | cohort_id | method | k | recommended_products | product_coverage | markets | previous_recommended_products | previous_product_coverage | previous_markets |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| thelook | THELOOK-1 | operational | behavioral | 5 | 14 | 0.001 | 13 | 14 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | global | 5 | 5 | 0.000 | 13 | 5 | 0.000 | 12 |
+| thelook | THELOOK-1 | operational | global_no_uk | 5 | 5 | 0.000 | 13 | 5 | 0.000 | 12 |
+| thelook | THELOOK-1 | operational | greedy_global | 5 | 5 | 0.000 | 13 | 5 | 0.000 | 12 |
+| thelook | THELOOK-1 | operational | greedy_local | 5 | 51 | 0.004 | 13 | 51 | 0.004 | 12 |
+| thelook | THELOOK-1 | operational | hybrid | 5 | 5 | 0.000 | 13 | 5 | 0.000 | 12 |
+| thelook | THELOOK-1 | operational | hybrid_adaptive | 5 | 51 | 0.004 | 13 | 51 | 0.004 | 12 |
+| thelook | THELOOK-1 | operational | hybrid_fixed | 5 | 5 | 0.000 | 13 | 5 | 0.000 | 12 |
+| thelook | THELOOK-1 | operational | local | 5 | 57 | 0.004 | 13 | 57 | 0.004 | 12 |
+| thelook | THELOOK-1 | operational | policy | 5 | 5 | 0.000 | 13 | 5 | 0.000 | 12 |
+| thelook | THELOOK-1 | operational | similarity_category | 5 | 64 | 0.005 | 13 | 59 | 0.004 | 12 |
+| thelook | THELOOK-1 | operational | similarity_product | 5 | 63 | 0.005 | 13 | 59 | 0.004 | 12 |
+| thelook | THELOOK-1 | operational | transfer | 5 | 31 | 0.002 | 13 | 27 | 0.002 | 12 |
+| thelook | THELOOK-1 | operational | behavioral | 10 | 16 | 0.001 | 13 | 16 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | global | 10 | 10 | 0.001 | 13 | 10 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | global_no_uk | 10 | 10 | 0.001 | 13 | 10 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | greedy_global | 10 | 10 | 0.001 | 13 | 10 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | greedy_local | 10 | 103 | 0.008 | 13 | 103 | 0.008 | 12 |
+| thelook | THELOOK-1 | operational | hybrid | 10 | 10 | 0.001 | 13 | 10 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | hybrid_adaptive | 10 | 103 | 0.008 | 13 | 103 | 0.008 | 12 |
+| thelook | THELOOK-1 | operational | hybrid_fixed | 10 | 10 | 0.001 | 13 | 10 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | local | 10 | 114 | 0.009 | 13 | 114 | 0.009 | 12 |
+| thelook | THELOOK-1 | operational | policy | 10 | 10 | 0.001 | 13 | 10 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | similarity_category | 10 | 121 | 0.009 | 13 | 118 | 0.009 | 12 |
+| thelook | THELOOK-1 | operational | similarity_product | 10 | 123 | 0.009 | 13 | 118 | 0.009 | 12 |
+| thelook | THELOOK-1 | operational | transfer | 10 | 61 | 0.005 | 13 | 54 | 0.004 | 12 |
+| thelook | THELOOK-1 | operational | behavioral | 20 | 37 | 0.003 | 13 | 37 | 0.003 | 12 |
+| thelook | THELOOK-1 | operational | global | 20 | 20 | 0.001 | 13 | 20 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | global_no_uk | 20 | 20 | 0.001 | 13 | 20 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | greedy_global | 20 | 20 | 0.001 | 13 | 20 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | greedy_local | 20 | 194 | 0.015 | 13 | 194 | 0.015 | 12 |
+| thelook | THELOOK-1 | operational | hybrid | 20 | 20 | 0.001 | 13 | 20 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | hybrid_adaptive | 20 | 199 | 0.015 | 13 | 199 | 0.015 | 12 |
+| thelook | THELOOK-1 | operational | hybrid_fixed | 20 | 20 | 0.001 | 13 | 20 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | local | 20 | 227 | 0.017 | 13 | 227 | 0.017 | 12 |
+| thelook | THELOOK-1 | operational | policy | 20 | 20 | 0.001 | 13 | 20 | 0.001 | 12 |
+| thelook | THELOOK-1 | operational | similarity_category | 20 | 232 | 0.017 | 13 | 228 | 0.017 | 12 |
+| thelook | THELOOK-1 | operational | similarity_product | 20 | 232 | 0.017 | 13 | 229 | 0.017 | 12 |
+| thelook | THELOOK-1 | operational | transfer | 20 | 119 | 0.009 | 13 | 105 | 0.008 | 12 |

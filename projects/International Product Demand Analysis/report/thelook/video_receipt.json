@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T10:56:55.496981+00:00",
+  "created_at": "2026-12-07T12:18:06.878316+00:00",
   "file": "report/thelook/demo_walkthrough.mp4",
-  "sha256": "7f96410a42990298803f34d545e3a6b00dae78e295095d4c3110487f7318c93c",
+  "sha256": "b77d97d248a8ec389736e7806bd350bdc3693637a9de08e7734583eec69868fb",
   "duration_seconds": 80.0,
   "fps": 2.0,
   "decoded_frames": 160,
@@ -48,7 +48,7 @@
     },
     {
       "file": "report/screenshots/03_thelook_THELOOK-3_China_assortment_planner.png",
-      "sha256": "a1d0ba7a35aa0d8a1976e7a8493575cd8461e269d86738c0f7630bfdb89a1436",
+      "sha256": "4210895f06cb2321548c165770ee956c14dc6f21e694fad63eb98f43f313648f",
       "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
       "source_revised_recommendations_sha256": "ea7ccb1a67db5409aef949aefb6e4f843fa36f5e581f445c2bdb60473ee8410d",
       "strategy": "policy_shrinkage",
@@ -56,9 +56,9 @@
       "dataset_id": "thelook",
       "origin_id": "THELOOK-3",
       "country": "China",
-      "anchor": "8475",
-      "url": "http://127.0.0.1:8501/?dataset=thelook&origin=THELOOK-3&country=China&module=Assortment+planner&strategy=policy_shrinkage&anchor=8475",
-      "captured_at": "2026-12-07T10:56:06.533423+00:00"
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=thelook&origin=THELOOK-3&country=China&module=Assortment+planner&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:14:30.427119+00:00"
     },
     {
       "file": "report/screenshots/04_thelook_THELOOK-3_China_collective_purchasing_intelligence.png",
@@ -90,7 +90,7 @@
     },
     {
       "file": "report/screenshots/06_thelook_THELOOK-3_China_strategy_evaluation.png",
-      "sha256": "30d9428867313a76868d9285a2b9fdcca268dee9a07576dd9487d052df6c58e9",
+      "sha256": "8c4b85d7d42c7a70ebf052eafe20d842106fa634bb93090baf8f6b74b2871d52",
       "source_recommendations_sha256": "a2c356c8fdfcc9ef710351d911d0f7e997a1b1ababa2cdd0cddc9945aea99eaa",
       "source_revised_recommendations_sha256": "ea7ccb1a67db5409aef949aefb6e4f843fa36f5e581f445c2bdb60473ee8410d",
       "strategy": "policy_shrinkage",
@@ -98,9 +98,9 @@
       "dataset_id": "thelook",
       "origin_id": "THELOOK-3",
       "country": "China",
-      "anchor": "8475",
-      "url": "http://127.0.0.1:8501/?dataset=thelook&origin=THELOOK-3&country=China&module=Strategy+evaluation&strategy=policy_shrinkage&anchor=8475",
-      "captured_at": "2026-12-07T10:56:19.390119+00:00"
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=thelook&origin=THELOOK-3&country=China&module=Strategy+evaluation&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:13:42.201431+00:00"
     },
     {
       "file": "report/screenshots/01_thelook_THELOOK-3_Colombia_assortment_planner.png",

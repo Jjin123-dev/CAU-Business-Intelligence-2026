@@ -39,4 +39,14 @@ The original macro bootstrap omitted a sparse market from an individual replicat
 
 Bootstrap intervals condition on fitted rankings and resample held-out customer clusters; they do not include retraining or model-selection uncertainty. The one-standard-error validation penalty is an operational risk preference, not a calibrated 95% hypothesis test. Repeated exploratory comparisons and static snapshot attributes further limit interpretation.
 
+## Final audit clarifications
+
+The implemented revised score is `w*g - s`, where `w=m/(m+50)`, `g` is the raw paired validation hit advantage and `s` is its unshrunk cluster-robust standard error. It is more conservative than `w*(g-s)` and is not a confidence bound for the shrunk mean. This audit documents that existing choice without replacing it after inspecting test outcomes. Hybrid tuning and policy scoring share the validation period, so validation advantages are subject to selection optimism.
+
+Policies are chosen at K=10 and reused at K=5 and K=20. Revised policies choose only among global, local and hybrid. The global/local/hybrid hindsight bound uses that same family and is not a universal performance ceiling. The original policy can also consider behavioral recommendations, so its regret relative to this narrower family is a descriptive comparison rather than a bound over every original-policy action.
+
+The final audit adds exploratory diagnostics on fixed held-out outcomes: independent arithmetic across every primary market/method/period/budget, 5,000-replicate and seed-43 cluster sensitivities, fixed-prediction market/customer exclusions, analytical uniform-random expected coverage, historical-catalog coverability and test-informed top-K/greedy lists restricted to historical products. These diagnostics are not prespecified confirmation or deployable strategies. Hindsight greedy is a heuristic rather than an exact optimal assortment. Category coverage remains a separate task.
+
+All full-population all-market/non-UK macro bounds are withheld because market-level support is insufficient. The simultaneous family consists of 120 global-baseline contrasts per dataset in `revision_uncertainty`; additional policy, greedy and cross-dataset tables are pointwise exploratory analyses outside that family. A degenerate interval describes observed differences only and is not evidence of practical equivalence.
+
 Operational complement evaluation includes all target markets. Local rules can fall back to global rules and popularity; local popularity requires the same minimum historical support as the market-assortment method. The directly eligible association comparison remains separately labeled. Exact top-five rule predictions are preserved by the compact published prefixes, including the genuine empty-rule case in TheLook.

@@ -1,7 +1,7 @@
 {
   "dataset_id": "uci",
-  "generated_at": "2026-12-07T10:58:22.543504+00:00",
-  "source_manifest_sha256": "1d72075a492fa81c9ec766c58fb746281003be54b89ce8823bbe3a66f9a7922b",
+  "generated_at": "2026-12-07T12:18:16.834031+00:00",
+  "source_manifest_sha256": "77c1a198eb94244707e91caf44f82c4a6e0017014a95d4c60c5aaba5cfd763a4",
   "insights": {
     "country_origin_pairs": 84,
     "observed_markets": 43,

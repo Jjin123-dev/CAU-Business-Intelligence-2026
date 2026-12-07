@@ -1,7 +1,7 @@
 {
   "dataset_id": "thelook",
-  "generated_at": "2026-12-07T10:58:34.934937+00:00",
-  "source_manifest_sha256": "0599a87df54aa7c1dcd608a6aa80671c59dd6a429b775ef28cea37aabbd7406f",
+  "generated_at": "2026-12-07T12:18:25.110640+00:00",
+  "source_manifest_sha256": "881e7a54655883371c8f8445a90efd31227f7dbeb83ec73381461878bcb64fc0",
   "insights": {
     "country_origin_pairs": 37,
     "observed_markets": 14,

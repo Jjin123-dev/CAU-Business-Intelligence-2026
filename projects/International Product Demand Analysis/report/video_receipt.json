@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T10:03:58.584083+00:00",
+  "created_at": "2026-12-07T12:18:03.058288+00:00",
   "file": "report/demo_walkthrough.mp4",
-  "sha256": "6353b004cc811a68ff09dc4310034c8abc49b0e2e51d4e102f17d4669a07b82d",
+  "sha256": "27275b20b873cf54b7996b6b8859c7460566df762ce362277940c3fc73c6301b",
   "duration_seconds": 80.0,
   "fps": 2.0,
   "decoded_frames": 160,
@@ -48,7 +48,7 @@
     },
     {
       "file": "report/screenshots/03_uci_UCI-3_France_assortment_planner.png",
-      "sha256": "c00dd669875bd50a1a16f170cedd4e7a5378c55494d6145bc3afe1a32748bc35",
+      "sha256": "360ee1abd8b02565b3de0163bbf30c587caf1a6c7ec39fa5829de5b49fce0738",
       "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
       "source_revised_recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
       "strategy": "policy_shrinkage",
@@ -56,9 +56,9 @@
       "dataset_id": "uci",
       "origin_id": "UCI-3",
       "country": "France",
-      "anchor": "20725",
-      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Assortment+planner&strategy=policy_shrinkage&anchor=20725",
-      "captured_at": "2026-12-07T10:01:55.749937+00:00"
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=uci&origin=UCI-3&country=France&module=Assortment+planner&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:14:24.936397+00:00"
     },
     {
       "file": "report/screenshots/04_uci_UCI-3_France_collective_purchasing_intelligence.png",
@@ -90,7 +90,7 @@
     },
     {
       "file": "report/screenshots/06_uci_UCI-3_France_strategy_evaluation.png",
-      "sha256": "6fc6c6b3bcd9ef2cc6d1820b23cd922da0b693adcf5ea0f4b4d5ec0e8df9d971",
+      "sha256": "1b10e506f61e521b22fcc5658a6df04f0d7ece9500ab50bf91730eab5954cd71",
       "source_recommendations_sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
       "source_revised_recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
       "strategy": "policy_shrinkage",
@@ -98,9 +98,9 @@
       "dataset_id": "uci",
       "origin_id": "UCI-3",
       "country": "France",
-      "anchor": "20725",
-      "url": "http://127.0.0.1:8501/?dataset=uci&origin=UCI-3&country=France&module=Strategy+evaluation&strategy=policy_shrinkage&anchor=20725",
-      "captured_at": "2026-12-07T10:02:09.469076+00:00"
+      "anchor": null,
+      "url": "http://127.0.0.1:8502/?dataset=uci&origin=UCI-3&country=France&module=Strategy+evaluation&strategy=policy_shrinkage",
+      "captured_at": "2026-12-07T12:13:32.599377+00:00"
     },
     {
       "file": "report/screenshots/01_uci_UCI-3_EIRE_assortment_planner.png",

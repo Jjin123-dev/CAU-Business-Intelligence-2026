@@ -1,16 +1,15 @@
 {
-  "generated_at": "2026-12-07T10:58:43.502549+00:00",
+  "generated_at": "2026-12-07T12:18:31.123289+00:00",
   "datasets": {
     "uci": {
-      "manifest_sha256": "1d72075a492fa81c9ec766c58fb746281003be54b89ce8823bbe3a66f9a7922b",
+      "manifest_sha256": "77c1a198eb94244707e91caf44f82c4a6e0017014a95d4c60c5aaba5cfd763a4",
       "source_checksum": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa"
     },
     "thelook": {
-      "manifest_sha256": "0599a87df54aa7c1dcd608a6aa80671c59dd6a429b775ef28cea37aabbd7406f",
+      "manifest_sha256": "881e7a54655883371c8f8445a90efd31227f7dbeb83ec73381461878bcb64fc0",
       "source_checksum": "bc6bae13cb35ba41099a66b3df04221f518d87a490f4d7c9cae11d98bac9beaa"
     }
   },
-  "report_sha256": "07d7ec726d98f991b59b2cba8e32428656fa9a476623a53d74c01f633276a25a",
-  "slides_sha256": "9d59e3e97042e4821e9f0d8e0f1f9959d47e83b5bbcfb372d0930fbdc32737cd",
-  "report_updated_at": "2026-12-07T11:13:25.600792+00:00"
+  "report_sha256": "556598614d0294db35bd0732218071ccd94f25d5dac9f58dd4c3bd48bd17a599",
+  "slides_sha256": "a5572bc814f02af6ff8e0106d0870cf46cfde5c9671baf5e279d73222f67b9cd"
 }

@@ -57,6 +57,8 @@ python -m scripts.run_evaluation --dataset uci --phase robustness
 python -m scripts.run_evaluation --dataset uci --phase local-history --workers 3
 python -m scripts.summarize_volume_sensitivity --dataset uci
 python -m scripts.validate_revision --dataset uci
+python -m scripts.audit_evaluation --dataset uci
+python -m scripts.audit_secondary_tasks --dataset uci
 python -m scripts.build_dashboard_artifacts --dataset uci
 python -m scripts.verify_results --dataset uci
 python -m scripts.build_dashboard_artifacts --dataset uci
@@ -74,6 +76,8 @@ python -m scripts.semantic_sensitivity
 The first audits timestamp/status consistency, inventory relationships and distinct item units. The second evaluates the separately labeled placed-intent definition alongside gross delivered demand. The worker count above is a request: the memory guard records and uses the feasible count without reducing the experiment grid.
 
 The revision compares weighting schemes, UK exclusion, a non-UK-trained baseline, original/improved policies, hindsight policy regret, continuous product/category transfer, greedy coverage, cold-start fallbacks, duplicate handling and paired uncertainty. Settings are declared in the methodology document, without tuning on test results. Earlier UCI findings were known, so this is reanalysis rather than independent confirmation.
+
+The [final evaluation audit](report/evaluation_audit.md) records verified limitations and hypothesis assessments. `audit_evaluation` independently checks primary metric arithmetic, saved per-order hits/recalls, catalog boundaries, budget applicability, assortment breadth, sampled association rules and the global/local/hybrid hindsight bound. It adds fixed-prediction 5,000-replicate and seed sensitivity checks, concentration diagnostics and theLook retrospective catalog benchmarks. `audit_secondary_tasks` independently recomputes personalized outcomes and reconstructs gross delivered theLook baskets from raw source tables. Neither command changes fitted rankings or tunes policy settings.
 
 Manifests reject changed or incompatible files. Republish after generating public outputs. Association publication retains exact top-30 rule prefixes per anchor; complete mined tables stay private and top-five evaluation predictions are preserved. Personalized examples exclude individual historical baskets.
 

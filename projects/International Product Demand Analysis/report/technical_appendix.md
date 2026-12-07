@@ -2,9 +2,21 @@
 
 All tables derive from this dataset only. Undefined values are not zeros. Filters below select representative displays; full artifacts retain all rows.
 
-Source manifest SHA-256: `1d72075a492fa81c9ec766c58fb746281003be54b89ce8823bbe3a66f9a7922b`.
+Source manifest SHA-256: `77c1a198eb94244707e91caf44f82c4a6e0017014a95d4c60c5aaba5cfd763a4`.
 
-Paired intervals are pointwise percentile bootstrap bounds. Simultaneous bounds use a Bonferroni normal approximation with cluster-robust influence standard errors; fewer than 30 clusters have no such bound. Both remain assumption-dependent exploratory summaries.
+Paired intervals are pointwise percentile bootstrap bounds. Simultaneous bounds use a Bonferroni normal approximation over the 120 global-baseline method/budget/population/weighting contrasts in revision_uncertainty per dataset. Other contrasts are pointwise exploratory analyses outside this family. Sparse discordant theLook outcomes weaken normal approximations.
+
+All 40 of 40 pooled all-market/non-UK macro bounds are unavailable. The fixed-market bootstrap correctly rejects a replicate when any market is absent, and separately withholds bounds below 30 clusters in any market. Increasing replicates cannot supply missing market support. Macro point estimates remain descriptive. Independent 5,000-replicate checks change the selected micro interval endpoints by at most 0.040 percentage points relative to 1,000 replicates; seed 43 gives the same substantive interpretation.
+
+Bonferroni normal bounds use a family of 120 method/budget/population/weighting contrasts per dataset against global. Additional policy, greedy and cross-dataset contrasts remain pointwise exploratory comparisons outside that family. Normal approximations are weak for theLook's few discordant hits, even when total customer support is large. A [0, 0] interval means all observed paired hit differences are zero; it does not prove identical rankings, future equality or practical equivalence. No equivalence margin was specified. Intervals condition on the fitted rankings and omit refitting, selection and temporal-shock uncertainty.
+
+The decision counts include 44 contexts without test orders. Among 84 contexts with observed targets, 79 choose global. Policies are selected at K=10 and reused at K=5 and K=20, so these are budget-transfer sensitivities rather than separately optimized policies. Revised selection considers only global, local and hybrid popularity; it does not test adaptation over greedy or continuous similarity methods. The K=10 validation estimate and hybrid tuning share validation data, which can make selection evidence optimistic.
+
+For m validation customer clusters, w=m/(m+50), raw paired gain g and its cluster-robust standard error s, the evidence-aware score is w*g - s. The penalty uses the **unshrunk** standard error; it is deliberately more conservative than w*(g-s). It is not a standard error or confidence bound for the shrunk estimate. The 50-cluster prior, ten-cluster minimum and 0.5-point margin are operational assumptions, not calibrated significance or financial break-even rules. No thresholds were tuned during this audit.
+
+Requested-budget applicability is in budget_availability. strategy_availability is a legacy stored-ranking diagnostic; its flag does not establish a completely filled, fallback-free requested assortment.
+
+[Full research audit and hypothesis assessment](evaluation_audit.md)
 
 ## Revision period summary
 
@@ -1130,3 +1142,77 @@ First 60 of 512 rows; complete tables remain in the dataset results directory.
 ## Assortment diversity
 
 No eligible observations or supported estimates are available.
+
+## Audit gain concentration
+
+| dataset_id | country | method | k | test_orders | clusters | identified_customers | global_covered_orders | covered_orders | net_additional_covered_orders | gain_pp | top_customer_order_share | top3_customer_order_share | top_customer_net_gain | top3_customer_net_gain | gain_without_top_gain_customer_pp | interpretation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| uci | ALL | local | 10 | 10266 | 4146 | 3440 | 4252 | 4412 | 160 | 1.559 | 0.011 | 0.027 | 15 | 31 | 1.427 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | local | 10 | 1008 | 355 | 327 | 427 | 535 | 108 | 10.714 | 0.107 | 0.181 | 15 | 31 | 10.333 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | local | 10 | 160 | 18 | 3 | 85 | 95 | 10 | 6.250 | 0.675 | 0.906 | 15 | 15 | -9.615 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | hybrid | 10 | 10266 | 4146 | 3440 | 4252 | 4372 | 120 | 1.169 | 0.011 | 0.027 | 7 | 18 | 1.102 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | hybrid | 10 | 1008 | 355 | 327 | 427 | 537 | 110 | 10.913 | 0.107 | 0.181 | 7 | 18 | 10.341 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | hybrid | 10 | 160 | 18 | 3 | 85 | 86 | 1 | 0.625 | 0.675 | 0.906 | 4 | 4 | -5.769 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | policy | 10 | 10266 | 4146 | 3440 | 4252 | 4307 | 55 | 0.536 | 0.011 | 0.027 | 7 | 16 | 0.468 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | policy | 10 | 1008 | 355 | 327 | 427 | 482 | 55 | 5.456 | 0.107 | 0.181 | 7 | 16 | 4.819 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | policy | 10 | 160 | 18 | 3 | 85 | 85 | 0 | 0.000 | 0.675 | 0.906 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | policy_shrinkage | 10 | 10266 | 4146 | 3440 | 4252 | 4332 | 80 | 0.779 | 0.011 | 0.027 | 7 | 16 | 0.712 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | policy_shrinkage | 10 | 1008 | 355 | 327 | 427 | 507 | 80 | 7.937 | 0.107 | 0.181 | 7 | 16 | 7.329 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | policy_shrinkage | 10 | 160 | 18 | 3 | 85 | 85 | 0 | 0.000 | 0.675 | 0.906 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | policy_mean | 10 | 10266 | 4146 | 3440 | 4252 | 4341 | 89 | 0.867 | 0.011 | 0.027 | 7 | 19 | 0.800 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | policy_mean | 10 | 1008 | 355 | 327 | 427 | 516 | 89 | 8.829 | 0.107 | 0.181 | 7 | 19 | 8.233 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | policy_mean | 10 | 160 | 18 | 3 | 85 | 85 | 0 | 0.000 | 0.675 | 0.906 | 0 | 0 | 0.000 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | greedy_global | 10 | 10266 | 4146 | 3440 | 4252 | 4558 | 306 | 2.981 | 0.011 | 0.027 | 12 | 24 | 2.893 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | greedy_global | 10 | 1008 | 355 | 327 | 427 | 459 | 32 | 3.175 | 0.107 | 0.181 | 4 | 8 | 3.111 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | greedy_global | 10 | 160 | 18 | 3 | 85 | 87 | 2 | 1.250 | 0.675 | 0.906 | 4 | 5 | -3.846 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | greedy_local | 10 | 10266 | 4146 | 3440 | 4252 | 4617 | 365 | 3.555 | 0.011 | 0.027 | 15 | 33 | 3.446 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | greedy_local | 10 | 1008 | 355 | 327 | 427 | 546 | 119 | 11.806 | 0.107 | 0.181 | 15 | 30 | 11.556 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | greedy_local | 10 | 160 | 18 | 3 | 85 | 95 | 10 | 6.250 | 0.675 | 0.906 | 15 | 16 | -9.615 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | ALL | similarity_product | 10 | 10266 | 4146 | 3440 | 4252 | 4376 | 124 | 1.208 | 0.011 | 0.027 | 14 | 29 | 1.083 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | non_UK | similarity_product | 10 | 1008 | 355 | 327 | 427 | 551 | 124 | 12.302 | 0.107 | 0.181 | 14 | 29 | 12.222 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+| uci | EIRE | similarity_product | 10 | 160 | 18 | 3 | 85 | 95 | 10 | 6.250 | 0.675 | 0.906 | 14 | 15 | -7.692 | Fixed-prediction concentration diagnostic; exclusion uses test activity and is not a deployable selection rule. |
+
+## Audit policy contexts
+
+| dataset_id | policy | selected_method | has_test_orders | contexts |
+| --- | --- | --- | --- | --- |
+| uci | policy_mean | global | False | 44 |
+| uci | policy_mean | global | True | 76 |
+| uci | policy_mean | hybrid | True | 4 |
+| uci | policy_mean | local | True | 4 |
+| uci | policy_shrinkage | global | False | 44 |
+| uci | policy_shrinkage | global | True | 79 |
+| uci | policy_shrinkage | hybrid | True | 5 |
+
+## Audit bootstrap sensitivity
+
+| dataset_id | method | comparator | aggregation | scope | k | difference | lower | upper | valid_replicates | clusters | minimum_market_clusters | replicates | seed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| uci | local | global | micro | all | 10 | 0.016 | 0.011 | 0.021 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | local | global | micro | all | 10 | 0.016 | 0.011 | 0.021 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | local | global | micro | all | 10 | 0.016 | 0.010 | 0.021 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | hybrid | global | micro | all | 10 | 0.012 | 0.008 | 0.016 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | hybrid | global | micro | all | 10 | 0.012 | 0.008 | 0.015 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | hybrid | global | micro | all | 10 | 0.012 | 0.008 | 0.015 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | policy_shrinkage | global | micro | all | 10 | 0.008 | 0.005 | 0.011 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | policy_shrinkage | global | micro | all | 10 | 0.008 | 0.005 | 0.011 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | policy_shrinkage | global | micro | all | 10 | 0.008 | 0.005 | 0.011 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | policy_shrinkage | local | micro | all | 10 | -0.008 | -0.012 | -0.004 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | policy_shrinkage | local | micro | all | 10 | -0.008 | -0.012 | -0.004 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | policy_shrinkage | local | micro | all | 10 | -0.008 | -0.013 | -0.004 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | greedy_global | global | micro | all | 10 | 0.030 | 0.024 | 0.036 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | greedy_global | global | micro | all | 10 | 0.030 | 0.024 | 0.036 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | greedy_global | global | micro | all | 10 | 0.030 | 0.023 | 0.036 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | similarity_product | global | micro | all | 10 | 0.012 | 0.008 | 0.017 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | similarity_product | global | micro | all | 10 | 0.012 | 0.007 | 0.017 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | similarity_product | global | micro | all | 10 | 0.012 | 0.007 | 0.017 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | similarity_product | local | micro | all | 10 | -0.004 | -0.006 | -0.001 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | similarity_product | local | micro | all | 10 | -0.004 | -0.006 | -0.001 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | similarity_product | local | micro | all | 10 | -0.004 | -0.006 | -0.001 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | behavioral | local | micro | all | 10 | -0.011 | -0.016 | -0.006 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | behavioral | local | micro | all | 10 | -0.011 | -0.015 | -0.006 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | behavioral | local | micro | all | 10 | -0.011 | -0.015 | -0.006 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | greedy_local | local | micro | all | 10 | 0.020 | 0.013 | 0.026 | 1000 | 4146 | 4146 | 1000 | 42 |
+| uci | greedy_local | local | micro | all | 10 | 0.020 | 0.014 | 0.026 | 5000 | 4146 | 4146 | 5000 | 42 |
+| uci | greedy_local | local | micro | all | 10 | 0.020 | 0.014 | 0.026 | 1000 | 4146 | 4146 | 1000 | 43 |
+| uci | local | global | macro | all | 10 | 0.029 | undefined | undefined | 21 | 4146 | 1 | 1000 | 42 |
