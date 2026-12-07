@@ -1,16 +1,7 @@
-# Decisions and academic review record
+# Methodological decision record
 
-Technical execution does not establish that a team member or professor approved, reviewed or endorsed the results.
+The final specification defines the research scope; `revision_methodology.md` declares operational assumptions. Dataset-specific frozen protocols record settings, dates, canonical/raw provenance, validation hashes, initial source and effective source hashes. Execution receipts and full-grid checks establish what actually ran.
 
-The protocol freeze records pre-test settings, source-code hashes, source checksum, validation hashes, origins and base commit in `results/<dataset>/protocol.json`. Execution receipts identify actual completion. Correctness changes after opening test results require a correction record and regenerated affected outputs.
+The revision preserves the original policy as a comparator, adds support-aware paired shrinkage, separates market objectives from order volume and includes all target markets operationally. It does not select thresholds to produce a desired localization frequency. Unattainable hindsight choices remain diagnostic. Negative or inconclusive results are retained.
 
-The following human decisions are not asserted as completed:
-
-- Professor response to the revised scenario, primary question and social-computing approach.
-- Team approval of v3 and proposed cross-review assignments.
-- Notion updates and professor observer access.
-- Exact final integration deadline and Week 16 submission date.
-- Individual team-member understanding, contribution statements and academic review.
-- Approval of a final recorded demonstration for course submission.
-
-No professor response or team review is recorded here. The unchanged specification preserves the original names, responsibilities, reviewers and milestone language. The local handoff identifies reviewable components and evidence for the team's existing collaboration workspace.
+Known earlier UCI findings motivated the revision. Revised UCI analysis is reanalysis, and synthetic TheLook findings are supplementary. Correctness changes after inspecting outcomes are disclosed in protocol correction records, with affected outputs regenerated. Technical execution does not imply academic approval or individual contributions.

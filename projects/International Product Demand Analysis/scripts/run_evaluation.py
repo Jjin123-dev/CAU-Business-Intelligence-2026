@@ -31,21 +31,28 @@ def main():
             protocol=check_frozen(args.dataset)
             if protocol['origins']!=configured:
                 raise ValueError('Chronological origins differ from the frozen protocol')
-        if phase=='validate':
-            run_validation(data,configured,args.dataset)
-        elif phase=='freeze':
-            freeze(args.dataset,configured)
-        elif phase=='test':
-            run_tests(data,configured,args.dataset)
-        elif phase=='robustness':
-            run_robustness(data,configured,args.dataset)
-        else:
-            run_local_history(data,configured,args.dataset,args.workers)
-        json_write(ROOT/'results'/args.dataset/f'execution_{phase}.json',{
+        receipt={
             'command':f'python -m scripts.run_evaluation --dataset {args.dataset} --phase {phase}'+(
                 f' --workers {args.workers}' if phase=='local-history' and args.workers else ''),
-            'exit_code':0,'runtime_seconds':time.perf_counter()-step,'completed_at':now(),
-            'origins':configured})
+            'dataset_id':args.dataset,'started_at':now(),'origins':configured}
+        try:
+            if phase=='validate':
+                run_validation(data,configured,args.dataset)
+            elif phase=='freeze':
+                freeze(args.dataset,configured)
+            elif phase=='test':
+                run_tests(data,configured,args.dataset)
+            elif phase=='robustness':
+                run_robustness(data,configured,args.dataset)
+            else:
+                run_local_history(data,configured,args.dataset,args.workers)
+            receipt['exit_code']=0
+        except Exception as exc:
+            receipt.update(exit_code=1,error_type=type(exc).__name__,reason=str(exc))
+            raise
+        finally:
+            receipt.update(runtime_seconds=time.perf_counter()-step,completed_at=now())
+            json_write(ROOT/'results'/args.dataset/f'execution_{phase}.json',receipt)
     print(f'Completed {args.phase}: {time.perf_counter()-started:.1f}s',flush=True)
 
 

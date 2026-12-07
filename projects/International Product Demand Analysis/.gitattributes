@@ -6,3 +6,4 @@ results/** -text
 *.mp4 binary
 *.py text eol=lf
 *.yaml text eol=lf
+*.sql text eol=lf

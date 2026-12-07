@@ -63,6 +63,8 @@ def add_metrics(records, context, destination):
 
 
 def revision(dataset):
+    from scripts.complete_contexts import complete
+    complete(dataset)
     config=settings()
     protocol=check_frozen(dataset)
     periods=protocol['origins']
@@ -124,6 +126,7 @@ def revision(dataset):
                     actual=str(chosen_rows.actual_method.iloc[0]) if len(chosen_rows) else 'unavailable'
                     add_metrics(rr,{'dataset_id':dataset,'origin_id':oid,'country':country,'method':policy,
                         'k':k,'actual_method':actual,'fallback_count':int(chosen_rows.head(k).fallback.sum()) if len(chosen_rows) else 0,
+                        'actual_k':min(k,len(chosen_rows)),
                         'support_band':band,'historical_orders':n,'cohort_id':'operational','experiment_id':'primary'},extra_metrics)
             for method in ['similarity_product','similarity_category']:
                 _,actual,reason,donors=model.continuous_transfer(country,method=='similarity_category')

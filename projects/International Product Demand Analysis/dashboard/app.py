@@ -13,18 +13,12 @@ if str(PROJECT_ROOT) not in sys.path:
 import streamlit as st  # noqa: E402 -- Streamlit launches this file as a script.
 
 from dashboard import views  # noqa: E402
+from dashboard.navigation import MODULE_NAMES  # noqa: E402
 from src.artifacts import ArtifactError, cache_signature, load_manifest, read_json, read_table  # noqa: E402
 from src.common import digest, settings  # noqa: E402
 
-MODULES = {
-    'Executive overview': views.executive,
-    'Market intelligence': views.market_intelligence,
-    'Assortment planner': views.assortment_planner,
-    'Collective purchasing intelligence': views.collective,
-    'Product relationships': views.relationships,
-    'Strategy evaluation': views.evaluation,
-    'Data quality and limitations': views.quality,
-}
+MODULES = dict(zip(MODULE_NAMES,[views.executive,views.market_intelligence,views.assortment_planner,
+    views.collective,views.relationships,views.evaluation,views.quality],strict=True))
 
 
 @st.cache_data(show_spinner=False)

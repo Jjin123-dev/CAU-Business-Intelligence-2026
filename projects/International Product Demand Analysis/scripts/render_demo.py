@@ -45,6 +45,8 @@ def main():
             raise ValueError('Screenshot integrity check failed')
         if row['source_recommendations_sha256']!=checksum(ROOT/'results'/demo['dataset_id']/'recommendations.parquet'):
             raise ValueError('Screenshots do not match current recommendation artifacts')
+        if row.get('source_revised_recommendations_sha256')!=checksum(ROOT/'results'/demo['dataset_id']/'revision_recommendations.parquet'):
+            raise ValueError('Screenshots do not match current evidence-aware rankings')
         sources.append((row,caption))
     size=(1440,1080)
     output=directory/'demo_walkthrough.mp4'

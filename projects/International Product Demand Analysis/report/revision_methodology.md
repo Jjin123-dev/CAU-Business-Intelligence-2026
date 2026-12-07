@@ -31,3 +31,12 @@ Paired customer-cluster bootstrap uses 1,000 seed-42 replicates; identified cust
 All configured history sample sizes and seeds, recency catalogs, alternative demand measures, dominant-order/customer removal, identified-only analyses and eligibility thresholds remain in scope. Infeasible cells retain reasons. New checkpoint identities include effective code, resolved settings, preprocessing/source fingerprints, dates and upstream validation hashes. Atomic writes prevent partially written checkpoints. Model-fit caching is scoped to model dependencies; dashboard/report edits do not invalidate analytical fits.
 
 The Kaggle archive is synthetic, with no reliable extraction/version date in its files. Its source URL, original archive fingerprint, every CSV fingerprint and actual schema/relationship audit are retained. It is not described as the latest BigQuery snapshot or independent real-commerce replication.
+
+
+## Reporting correction after outcome inspection
+
+The original macro bootstrap omitted a sparse market from an individual replicate when its resampled customer weight was zero. This changes the market universe and is incorrect for a fixed equal-market estimand. The corrected calculation marks such replicates undefined and withholds bounds when fewer than 95% of replicates are valid or market-level cluster support is inadequate. The protocols preserve this correction separately from the original freeze. Predictions, policy settings and point estimates are unchanged; corrected interval availability is regenerated from the saved paired records.
+
+Bootstrap intervals condition on fitted rankings and resample held-out customer clusters; they do not include retraining or model-selection uncertainty. The one-standard-error validation penalty is an operational risk preference, not a calibrated 95% hypothesis test. Repeated exploratory comparisons and static snapshot attributes further limit interpretation.
+
+Operational complement evaluation includes all target markets. Local rules can fall back to global rules and popularity; local popularity requires the same minimum historical support as the market-assortment method. The directly eligible association comparison remains separately labeled. Exact top-five rule predictions are preserved by the compact published prefixes, including the genuine empty-rule case in TheLook.

@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from tornado.websocket import websocket_connect
 
-from dashboard.app import MODULES
+from dashboard.navigation import MODULE_NAMES as MODULES
 from src.common import ROOT, checksum, json_write, now
 
 
@@ -70,12 +70,14 @@ async def captures(args, browser):
 
         await cdp('Page.enable')
         await cdp('Emulation.setDeviceMetricsOverride', {'width': 1600, 'height': 1100, 'deviceScaleFactor': 1, 'mobile': False})
-        output = ROOT / 'report/screenshots'
+        output = (ROOT/args.output_dir).resolve()
+        if ROOT.resolve() not in output.parents:
+            raise ValueError('Capture output must remain within the project directory.')
         output.mkdir(parents=True, exist_ok=True)
         modules = [args.module] if args.module else list(MODULES)
         records = []
         for index, module in enumerate(modules, start=1):
-            parameters = {'dataset': args.dataset, 'origin': args.origin, 'country': args.country, 'module': module}
+            parameters = {'dataset': args.dataset, 'origin': args.origin, 'country': args.country, 'module': module,'strategy':args.strategy}
             if args.anchor:
                 parameters['anchor'] = args.anchor
             query = urlencode(parameters)
@@ -101,6 +103,8 @@ async def captures(args, browser):
             path.write_bytes(base64.b64decode(screenshot['data']))
             records.append({'file': path.relative_to(ROOT).as_posix(), 'sha256':checksum(path),
                 'source_recommendations_sha256':checksum(ROOT/'results'/args.dataset/'recommendations.parquet'),
+                'source_revised_recommendations_sha256':checksum(ROOT/'results'/args.dataset/'revision_recommendations.parquet'),
+                'strategy':args.strategy,
                 'module': module, 'dataset_id': args.dataset, 'origin_id': args.origin, 'country': args.country,
                 'anchor': args.anchor, 'url': url, 'captured_at': now()})
             print(f'Captured {module}: {path.name}', flush=True)
@@ -118,17 +122,17 @@ async def captures(args, browser):
                 if not downloaded:
                     raise RuntimeError('The browser did not download the displayed assortment CSV.')
                 actual = pd.read_csv(downloaded[0], dtype={'product_id': str})
-                source_path = ROOT / 'results' / args.dataset / 'recommendations.parquet'
+                source_path = ROOT / 'results' / args.dataset / ('revision_recommendations.parquet' if args.strategy.startswith('policy_') else 'recommendations.parquet')
                 source = pd.read_parquet(source_path)
-                source = source[(source['origin_id'] == args.origin) & (source['country'] == args.country) & (source['method'] == 'policy')].sort_values('rank').head(10)
+                source = source[(source['origin_id'] == args.origin) & (source['country'] == args.country) & (source['method'] == args.strategy)].sort_values('rank').head(10)
                 if actual['product_id'].tolist() != source['product_id'].astype(str).tolist() or not np.allclose(actual['score'], source['score'], rtol=1e-12, atol=1e-12):
                     raise RuntimeError('The displayed assortment CSV differs from its source artifact.')
                 if actual['requested_k'].unique().tolist() != [10] or actual['origin_id'].unique().tolist() != [args.origin]:
                     raise RuntimeError('The displayed assortment CSV has inconsistent context metadata.')
                 if actual['actual_k'].unique().tolist()!=[len(actual)]:
                     raise RuntimeError('The displayed assortment CSV has inconsistent actual-list-size metadata.')
-                json_write(output / f'export_verification_{args.country.replace(" ", "_")}.json', {
-                    'verified_at': now(), 'status': 'passed', 'method': 'policy', 'dataset_id': args.dataset,
+                json_write(output / f'export_verification_{args.dataset}_{args.country.replace(" ", "_")}.json', {
+                    'verified_at': now(), 'status': 'passed', 'method': args.strategy, 'dataset_id': args.dataset,
                     'origin_id': args.origin, 'country': args.country, 'k': 10, 'rows': len(actual),
                     'download_sha256': checksum(downloaded[0]), 'source_sha256': checksum(source_path),
                     'product_ids': actual['product_id'].tolist(), 'score_comparison': 'Absolute and relative tolerance 1e-12',
@@ -157,6 +161,8 @@ def main():
     parser.add_argument('--origin', default='UCI-3')
     parser.add_argument('--country', default='Germany')
     parser.add_argument('--anchor', help='A historical anchor product for the product relationship view.')
+    parser.add_argument('--strategy',default='policy_shrinkage',help='Saved assortment method to display and verify.')
+    parser.add_argument('--output-dir',default='report/screenshots',help='Project-local capture destination.')
     parser.add_argument('--module', choices=list(MODULES))
     parser.add_argument('--browser', help='Path to an installed Chromium browser.')
     parser.add_argument('--debug-port', type=int, default=9333)

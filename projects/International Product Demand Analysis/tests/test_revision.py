@@ -279,3 +279,38 @@ def test_unseen_selection_does_not_copy_another_markets_validation_evidence():
     values=results['evaluation']
     values=values[(values.country=='UNSEEN')&(values.metric=='hit_rate')&(values.cohort_id=='operational')]
     assert values.denominator.eq(1).all()
+
+
+def test_validation_only_market_gets_real_fallback_without_test_outcomes(tmp_path,monkeypatch):
+    import scripts.complete_contexts as completion
+    from src.common import save_table,settings
+    from src.evaluation.experiments import evaluate_market,validation_state
+    origin={'origin_id':'FIXTURE-1','start':'2020-01-01','validation_start':'2020-02-01',
+            'test_start':'2020-04-01','end':'2020-06-01'}
+    train=transactions([['A']]*60,countries=['X']*60)
+    val=transactions([['B']],countries=['Y'],dates=['2020-03-01'])
+    val['order_id']='validation-only'
+    target=transactions([['A']],countries=['X'],dates=['2020-04-02'])
+    target['order_id']='future'
+    frame=pd.concat([train,val,target],ignore_index=True)
+    train_model=MarketModel(train,'2020-02-01',origin['origin_id'],fit_community=False)
+    state,_,_=validation_state(train_model,val,origin,settings())
+    state=state.assign(origin_id=origin['origin_id'],experiment_id='primary')
+    model=MarketModel(pd.concat([train,val]),'2020-04-01',origin['origin_id'],fit_community=False)
+    original=evaluate_market(model,target,origin,state)
+    folder=tmp_path/'results/fixture'
+    save_table(tmp_path/'data/processed/fixture.parquet',frame)
+    for name in ['recommendations','evaluation','selection']:
+        save_table(folder/(name+'.parquet'),original[name])
+    save_table(folder/'selection_validation.parquet',state)
+    monkeypatch.setattr(completion,'ROOT',tmp_path)
+    monkeypatch.setattr(completion,'check_frozen',lambda _:{'origins':[origin]})
+    monkeypatch.setattr(completion,'fit',lambda history,cutoff,oid,config:MarketModel(history,cutoff,oid,config,fit_community=False))
+    completion.complete('fixture')
+    result=pd.read_parquet(folder/'evaluation.parquet')
+    new=result[result.country=='Y']
+    assert len(new) and new.denominator.eq(0).all() and new.value.isna().all()
+    ranking=pd.read_parquet(folder/'recommendations.parquet')
+    assert ranking[(ranking.country=='Y')&ranking.method.eq('global')].product_id.tolist()==['A','B']
+    completion.complete('fixture')
+    assert len(pd.read_parquet(folder/'evaluation.parquet'))==len(result)

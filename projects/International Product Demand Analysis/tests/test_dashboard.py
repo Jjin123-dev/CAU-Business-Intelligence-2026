@@ -59,6 +59,17 @@ def test_thelook_access_state_is_honest():
         assert any('unavailable' in warning.value for warning in app.warning)
 
 
+@pytest.mark.parametrize('module',list(MODULES))
+def test_every_integrated_thelook_module(module):
+    assert (ROOT/'results/thelook/manifest.json').exists(), 'Publish the actual local TheLook study before final integration tests.'
+    app=AppTest.from_file(str(APP),default_timeout=90)
+    app.query_params['dataset']='thelook'
+    app.run()
+    app.sidebar.radio(key='module').set_value(module).run()
+    assert not app.exception and not app.error
+    assert module in [header.value for header in app.header]
+
+
 def test_missing_artifacts_has_clear_state(tmp_path, monkeypatch):
     monkeypatch.setenv('IPDA_RESULTS_DIR', str(tmp_path))
     app = AppTest.from_file(str(APP), default_timeout=30).run()

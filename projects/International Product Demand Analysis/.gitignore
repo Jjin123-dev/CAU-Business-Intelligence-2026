@@ -12,3 +12,4 @@ results/cache/
 .env
 .streamlit/secrets.toml
 *credentials*.json
+*.zip

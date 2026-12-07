@@ -11,8 +11,35 @@ from src.artifacts import build_manifest, load_manifest
 from src.common import ROOT,checksum,json_write
 
 
+def validate_completed_pipeline(directory):
+    """A new manifest cannot make older experiment receipts current."""
+    from src.evaluation.experiments import check_frozen
+    protocol=check_frozen(directory.name)
+    for phase in ['prepare','analysis','validate','test','revision','robustness','local-history']:
+        path=directory/f'execution_{phase}.json'
+        if not path.exists():
+            raise ValueError(f'Complete the {phase} phase before publishing research artifacts.')
+        receipt=json.loads(path.read_text(encoding='utf-8'))
+        completed=receipt.get('completed_at',receipt.get('finished_at_utc'))
+        stale=(phase in ['test','revision','robustness','local-history'] and completed and
+               pd.Timestamp(completed)<pd.Timestamp(protocol['frozen_at']))
+        if receipt.get('exit_code')!=0 or not completed or stale:
+            raise ValueError(f'{phase} evidence is failed or predates the current frozen experiment.')
+    required=['evaluation','recommendations','selection','robustness','history_availability',
+              'revision_evaluation','revision_summary','revision_recommendations','revision_uncertainty',
+              'policy_decisions','strategy_availability','cold_start']
+    for name in required:
+        if not (directory/f'{name}.parquet').exists():
+            raise ValueError(f'Incomplete analytical artifact set: missing {name}.')
+    return protocol
+
+
 def history_gain_tables(history):
     """Paired percentage-point gains under identical seed/country targets."""
+    if not history.status.eq('completed').any():
+        base=['dataset_id','config_id','origin_id','country','n','seed','method','k','metric']
+        return (pd.DataFrame(columns=base+['gain_pp','value','global_value','denominator','global_denominator']),
+                pd.DataFrame(columns=[c for c in base if c!='seed']+['mean_gain_pp','std_gain_pp','seed_count','defined_seed_count']))
     rows=history[(history.status=='completed')&(history.cohort_id=='operational')].copy()
     keys=['dataset_id','origin_id','country','n','seed','k','metric']
     keys += [field for field in ['config_id','catalog_id','fit_cutoff'] if field in rows]
@@ -39,6 +66,31 @@ def publish_history_gains(directory):
         paired,summary=history_gain_tables(pd.read_parquet(path))
         paired.to_parquet(directory/'history_gains.parquet',index=False)
         summary.to_parquet(directory/'history_gain_summary.parquet',index=False)
+        history_common_curves(paired).to_parquet(directory/'history_common_curves.parquet',index=False)
+
+
+def history_common_curves(paired):
+    """Hold market/origin composition fixed when comparing history sample sizes."""
+    data=paired[(paired.k==10)&(paired.metric=='hit_rate')&paired.method.isin(['local','hybrid'])]
+    rows=[]
+    columns=['dataset_id','grid_span','n','method','mean_gain_pp','mean_seed_std_pp','negative_seed_share',
+             'market_origin_units','defined_units','markets','included_markets','interpretation']
+    if data.empty:
+        return pd.DataFrame(columns=columns)
+    for span in [[50,100,200],[50,100,200,500,1000]]:
+        units=data.groupby(['origin_id','country']).n.agg(set)
+        common={key for key,values in units.items() if set(span).issubset(values)}
+        selected=data[[tuple(key) in common for key in data[['origin_id','country']].to_numpy()]]
+        selected=selected[selected.n.isin(span)]
+        for (dataset,n,method),group in selected.groupby(['dataset_id','n','method']):
+            unit=group.groupby(['origin_id','country']).gain_pp.agg(['mean','std'])
+            rows.append({'dataset_id':dataset,'grid_span':','.join(map(str,span)),'n':n,'method':method,
+                'mean_gain_pp':float(unit['mean'].mean()),'mean_seed_std_pp':float(unit['std'].mean()),
+                'negative_seed_share':float(group.loc[group.gain_pp.notna(),'gain_pp'].lt(0).mean()),'market_origin_units':len(unit),
+                'defined_units':int(unit['mean'].notna().sum()),
+                'markets':group.country.nunique(),'included_markets':', '.join(sorted(group.country.unique())),
+                'interpretation':'Equal market-origin units present at every displayed n; seed standard deviation is not a confidence interval.'})
+    return pd.DataFrame(rows,columns=columns)
 
 
 def compact_associations(directory):
@@ -67,7 +119,8 @@ def compact_associations(directory):
     for batch in file.iter_batches(batch_size=100000):
         frame=batch.to_pandas()
         candidates.append(frame.sort_values(sorting,ascending=ascending).groupby(contexts,sort=False).head(30))
-    selected=pd.concat(candidates,ignore_index=True).sort_values(sorting,ascending=ascending).groupby(contexts,sort=False).head(30)
+    selected=(pd.concat(candidates,ignore_index=True).sort_values(sorting,ascending=ascending).groupby(contexts,sort=False).head(30)
+              if candidates else pd.read_parquet(full))
     selected.to_parquet(path,index=False)
     json_write(receipt_path,{'full_rows':file.metadata.num_rows,'published_rows':len(selected),
         'anchor_contexts':len(selected[contexts].drop_duplicates()),'rules_per_anchor_limit':30,
@@ -83,9 +136,17 @@ def main():
     parser.add_argument('--dataset', choices=['uci', 'thelook'], default='uci')
     args = parser.parse_args()
     directory = ROOT / 'results' / args.dataset
+    validate_completed_pipeline(directory)
+    examples=directory/'personalized_examples.parquet'
+    if examples.exists():
+        frame=pd.read_parquet(examples)
+        # Example recommendations do not need a person's historical basket.
+        frame.drop(columns=['profile_products','customer_id','order_id'],errors='ignore').to_parquet(examples,index=False)
     compact_associations(directory)
     publish_history_gains(directory)
-    manifest = build_manifest(directory)
+    origins_path=directory/'origins.json'
+    origin_rows=json.loads(origins_path.read_text(encoding='utf-8')) if origins_path.exists() else None
+    manifest = build_manifest(directory,origins=origin_rows)
     load_manifest(directory)
     print(f"Verified {len(manifest['files'])} {args.dataset} artifacts; configuration {manifest['config_id'][:12]}.")
 

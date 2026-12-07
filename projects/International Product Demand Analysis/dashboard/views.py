@@ -14,7 +14,10 @@ from src.artifacts import assortment_csv
 METHOD_LABELS = {
     'global': 'Global popularity', 'local': 'Local popularity',
     'hybrid': 'Selected hybrid', 'behavioral': 'Behavioral communities',
-    'policy': 'Adaptive policy', 'adaptive': 'Adaptive policy',
+    'policy': 'Original stability policy', 'adaptive': 'Original stability policy',
+    'policy_shrinkage':'Evidence-aware policy', 'policy_mean':'Shrunk mean policy (sensitivity)',
+    'similarity_product':'Related-market purchasing', 'similarity_category':'Related-market categories',
+    'global_no_uk':'Global popularity without UK history', 'oracle_hindsight':'Hindsight upper bound (unattainable)',
     'greedy_global': 'Global greedy coverage', 'greedy_local': 'Local greedy coverage',
     'global_greedy': 'Global greedy coverage', 'local_greedy': 'Local greedy coverage',
     'transfer': 'Cross-market transfer', 'cross_market': 'Cross-market transfer',
@@ -41,6 +44,16 @@ def table(frame: pd.DataFrame, columns=None, height=None):
                 if frame.attrs.get('availability')=='missing_artifact' else
                 'No eligible observations are available for this selection.')
         return
+    frame=frame.drop(columns=['customer_id','order_id','profile_products'],errors='ignore').copy()
+    if 'evaluation_order_count' in frame:
+        small=frame.evaluation_order_count.between(1,4)
+        for field in ['value','numerator','denominator']:
+            if field in frame:
+                frame.loc[small,field]=np.nan
+        if small.any():
+            frame.loc[small,'display_note']='Fewer than five baskets; individual-market outcome withheld'
+    if 'community' in frame and 'orders' in frame:
+        frame=frame[frame.orders>=5]
     if columns:
         frame = frame[[column for column in columns if column in frame]]
     labels={column:str(column).replace('_',' ').capitalize() for column in frame.columns}
@@ -128,7 +141,9 @@ def complementary_suggestions(rules, rankings, anchor, country, k=5):
             product = str(row['product_id'])
             if product in used:
                 continue
-            output.append({'antecedent': str(anchor), 'consequent': product, 'product_id': product, 'product_name': row.get('product_name'), 'source': f'{label(method)} fill', 'country': country})
+            actual=row.get('actual_method',method)
+            source=f'{label(actual)} fallback' if actual!=method else f'{label(method)} fill'
+            output.append({'antecedent': str(anchor), 'consequent': product, 'product_id': product, 'product_name': row.get('product_name'), 'source':source,'country':country})
             used.add(product)
             if len(output) >= k:
                 break
@@ -257,28 +272,50 @@ def assortment_planner(data, origin, country, manifest):
     cutoff = origin_info.get('test_start', 'Unavailable')
     st.info(f'Historical campaign: {origin} · purchase history before {cutoff}. Actual product availability is unknown.')
     rankings = subset(data.table('recommendations'), origin_id=origin, country=country)
+    revised=subset(data.table('revision_recommendations'),origin_id=origin,country=country)
+    if not revised.empty:
+        rankings=pd.concat([rankings,revised],ignore_index=True)
     if rankings.empty:
         st.warning('No ranking artifact exists for this market and historical origin.')
         return
-    methods = list(dict.fromkeys(['policy', 'adaptive', 'global', 'local', 'hybrid', 'behavioral', 'transfer', 'greedy_global', 'greedy_local'] + sorted(rankings['method'].unique())))
+    methods = list(dict.fromkeys(['policy_shrinkage','policy', 'adaptive', 'global', 'local', 'hybrid', 'behavioral', 'similarity_product','similarity_category','transfer', 'greedy_global', 'greedy_local'] + sorted(rankings['method'].unique())))
     methods = [method for method in methods if method in set(rankings['method'])]
     col1, col2 = st.columns([2, 1])
-    method = col1.selectbox('Assortment strategy', methods, format_func=label, key='planner_strategy')
+    requested=st.query_params.get('strategy',methods[0])
+    method = col1.selectbox('Assortment strategy', methods,index=methods.index(requested) if requested in methods else 0, format_func=label, key='planner_strategy')
     k = col2.number_input('Featured product slots', min_value=1, max_value=50, value=10, step=1, key='planner_k')
     if k not in (5, 10, 20):
         st.warning(f'K = {k} is supported for ranking generation but has not been evaluated. Strategy selection was validated at K = 10.')
     else:
-        st.caption(f'K = {k} has a held-out evaluation; strategy selection was validated at K = 10.')
+        st.caption(f'Historical coverage comparisons are available for {k} featured slots.')
     selection = subset(data.table('selection'), origin_id=origin, country=country, experiment_id='primary')
+    improved=subset(data.table('policy_decisions'),origin_id=origin,country=country,policy='policy_shrinkage')
+    if not improved.empty:
+        selection=improved
+        info=improved.iloc[0]
+        a,b,c=st.columns(3)
+        campaign_history=subset(data.table('market_history'),origin_id=origin,country=country)
+        history_orders=campaign_history.iloc[0].historical_orders if len(campaign_history) else info.historical_orders
+        a.metric('Orders in campaign history',metric_number(history_orders))
+        b.metric('Validation baskets',metric_number(info.validation_orders))
+        evidence=json.loads(info.evidence)
+        chosen=evidence.get(info.selected_method,{})
+        c.metric('Shrunk validation gain',f"{chosen.get('shrunk_gain',0)*100:+.2f} pp" if info.validation_orders>0 else 'Unavailable')
+        st.caption('The estimated gain uses earlier validation baskets, with shrinkage toward no advantage. It is not a future sales forecast.')
     if not selection.empty:
         selected_col = first_column(selection, ['selected_method', 'selected'])
         selected = selection.iloc[0][selected_col] if selected_col else 'Unavailable'
         st.subheader(f'Recommended strategy: {label(selected)}')
         reason_col = first_column(selection, ['reason', 'fallback_reason', 'explanation'])
         if reason_col and pd.notna(selection.iloc[0][reason_col]):
-            st.write(str(selection.iloc[0][reason_col]))
-        st.caption('The policy uses validation orders, monthly stability and a predefined practical-improvement threshold. It was frozen before the campaign test period.')
+            st.write(('Use the shared bestseller list: earlier purchases do not justify a different local mix.' if selected=='global' else
+                      'Earlier baskets support adapting this market’s product mix.') if not improved.empty else str(selection.iloc[0][reason_col]))
         with st.expander('Supporting validation evidence'):
+            st.caption('The evidence-aware policy requires historical eligibility, ten validation customer clusters and a shrunk gain above 0.5 percentage points after a one-standard-error penalty. Strategy selection was validated at K = 10.' if not improved.empty else
+                       'The original policy uses validation support, monthly stability and a predefined practical-improvement threshold.')
+            if not improved.empty:
+                st.write(str(improved.iloc[0].reason))
+                st.caption(f"Strategy support was assessed on {metric_number(improved.iloc[0].historical_orders)} orders available before validation; the campaign history also includes the permitted validation period.")
             table(selection)
             for column in ('evidence', 'evidence_json', 'monthly_evidence'):
                 if column in selection:
@@ -289,12 +326,14 @@ def assortment_planner(data, origin, country, manifest):
                             st.write(str(value))
     recommendation = historical_assortment(rankings, origin, country, method, k)
     if not recommendation.empty:
-        recommendation['inclusion_reason'] = recommendation.apply(
-            lambda row: f"{label(row.get('actual_method', method))}: historical score {float(row['score']):.4f}; support {metric_number(row.get('historical_support'))} orders.", axis=1)
+        reasons={'global':'Frequently purchased across recorded markets','local':'Frequently purchased in this market',
+            'hybrid':'Balances local purchases and the global mix','behavioral':'Shared historical purchase patterns',
+            'transfer':'Purchases in related markets','similarity_product':'Purchases in related markets',
+            'similarity_category':'Related market category preferences','greedy_global':'Adds coverage of distinct historical baskets',
+            'greedy_local':'Adds coverage of distinct local baskets'}
+        recommendation['inclusion_reason']=recommendation.actual_method.map(reasons).fillna('Historical purchasing evidence')
     actual = ', '.join(label(value) for value in recommendation.get('actual_method', pd.Series(dtype=str)).dropna().unique())
     st.write(f'**Displayed strategy:** {label(method)} · **Actual method:** {actual or label(method)} · **Products:** {len(recommendation)} / {k}')
-    if 'catalog_id' in recommendation and len(recommendation):
-        st.caption(f"Historical catalog: {recommendation.iloc[0]['catalog_id']} · values in {'GBP' if manifest['dataset_id'] == 'uci' else 'USD'}.")
     if len(recommendation) < k:
         st.warning('The historical candidate catalog contains fewer supported products than the requested budget.')
     if 'fallback_reason' in recommendation:
@@ -302,14 +341,18 @@ def assortment_planner(data, origin, country, manifest):
         reasons = reasons[~reasons.isin(['', 'None', 'nan'])]
         if len(reasons):
             st.warning('Fallback evidence: ' + '; '.join(reasons.unique()))
-    columns = ['rank', 'product_id', 'product_name', 'score', 'historical_support', 'local_penetration', 'global_penetration', 'local_lift', 'historical_value', 'marginal_gain', 'q', 'community_score', 'hybrid_score', 'inclusion_reason', 'actual_method', 'fallback_reason']
+    columns = ['rank','product_name','product_id','local_support','historical_support','inclusion_reason']
     table(recommendation, columns)
+    with st.expander('Detailed product evidence'):
+        if 'catalog_id' in recommendation and len(recommendation):
+            st.caption(f"Historical catalog: {recommendation.iloc[0]['catalog_id']} · values in {'GBP' if manifest['dataset_id'] == 'uci' else 'USD'}.")
+        table(recommendation,['rank','product_id','score','local_penetration','global_penetration','local_lift','historical_value','marginal_gain','actual_method','fallback_reason'])
     st.caption('Scores rank historical relevance. They are not purchase probabilities or expected revenue. Support counts, penetration and lift describe only pre-campaign history.')
     if 'greedy' in method:
         st.caption('Marginal coverage is the additional fraction of historical orders covered by each product after the preceding selections; zero-gain popularity fills are labeled.')
     st.download_button('Export this assortment as CSV', data=assortment_csv(recommendation), file_name=f'{manifest["dataset_id"]}_{origin}_{country}_{method}_K{k}.csv', mime='text/csv', key='assortment_export')
-    with st.expander('Compare global and local assortments', expanded=True):
-        a, b = st.columns(2)
+    with st.expander('Compare global, local and hybrid assortments', expanded=True):
+        a, b, c = st.columns(3)
         global_list = historical_assortment(rankings, origin, country, 'global', k)
         local_list = historical_assortment(rankings, origin, country, 'local', k)
         with a:
@@ -320,6 +363,9 @@ def assortment_planner(data, origin, country, manifest):
             if not local_list.empty and 'actual_method' in local_list and not local_list.actual_method.eq('local').all():
                 st.caption('Local support is insufficient for this strategy; the displayed comparison uses its labeled global fallback.')
             table(local_list, ['rank', 'product_id', 'product_name', 'score'])
+        with c:
+            st.write('**Hybrid popularity**')
+            table(historical_assortment(rankings,origin,country,'hybrid',k),['rank','product_id','product_name','score'])
         ga, la = set(global_list.get('product_id', [])), set(local_list.get('product_id', []))
         if ga | la:
             st.write(f'The lists share {len(ga & la)} products; Jaccard overlap is {len(ga & la) / len(ga | la):.1%}.')
@@ -337,6 +383,8 @@ def collective(data, origin, country, manifest):
     tabs = st.tabs(['Market composition', 'Characteristic products', 'Cross-market transfer', 'Personalized discovery'])
     with tabs[0]:
         selected = subset(composition, country=country)
+        if 'orders' in selected:
+            selected=selected[selected.orders>=5]
         group = first_column(selected, ['community', 'cluster', 'community_id'])
         weight = first_column(selected, ['order_weight', 'weight', 'order_share'])
         if group and weight:
@@ -358,9 +406,10 @@ def collective(data, origin, country, manifest):
     with tabs[2]:
         rankings = subset(data.table('recommendations'), origin_id=origin, country=country)
         if 'method' in rankings:
-            rankings = rankings[rankings['method'].isin(['transfer', 'cross_market', 'cross_market_transfer'])]
-        table(rankings.head(20), ['rank', 'product_id', 'product_name', 'score', 'historical_support', 'actual_method', 'fallback_reason'])
-        st.write('Cross-market transfer weights the product penetration of up to three other historically supported markets by cosine similarity. It is a separate method from customer communities.')
+            rankings = rankings[rankings['method'].isin(['transfer','similarity_product','similarity_category'])]
+        table(rankings[rankings['rank']<=10], ['method','rank', 'product_id', 'product_name', 'score', 'historical_support', 'actual_method', 'fallback_reason'])
+        table(subset(data.table('similarity_neighbors'),origin_id=origin,country=country))
+        st.write('Related-market purchasing uses normalized historical demand and reliable donors, with shrinkage toward local evidence. Category similarity is available only with verified category labels. These continuous relationships are separate from customer communities.')
     with tabs[3]:
         examples = subset(data.table('personalized_examples'), origin_id=origin)
         example_col = first_column(examples, ['example_id', 'profile_id', 'example'])
@@ -406,6 +455,8 @@ def relationships(data, origin, country, manifest):
     rules = subset(data.table('associations'), origin_id=origin)
     rankings = subset(data.table('recommendations'), origin_id=origin, country=country)
     if rules.empty:
+        st.info('Association results are unavailable; suggestions use saved popularity.' if rules.attrs.get('availability')=='missing_artifact' else
+                'Historical mining found no rules meeting the declared support thresholds. Suggestions below are popularity fills.')
         rules = pd.DataFrame(columns=['antecedent', 'consequent', 'country', 'confidence', 'lift', 'copurchase_count'])
     if not {'antecedent', 'consequent'}.issubset(rules):
         st.info('The association artifact is missing anchor and complementary product identifiers.')
@@ -453,6 +504,25 @@ def evaluation(data, origin, country, manifest):
     st.header('Strategy evaluation')
     st.warning('Retrospective evaluation: these outcomes occurred after each recommendation cutoff. They are not evidence available to the historical assortment planner.')
     k = st.selectbox('Evaluated assortment budget', [5, 10, 20], index=1, key='evaluation_k')
+    revised=data.table('revision_summary')
+    if not revised.empty:
+        st.subheader('Compare policies and market weighting')
+        a,b=st.columns(2)
+        scope=a.selectbox('Market population',sorted(revised.scope.unique()),key='revision_scope')
+        aggregation=b.selectbox('Weighting',['macro','micro'],format_func=lambda x:'Equal weight per market' if x=='macro' else 'Weight by observed orders',key='revision_weighting')
+        summary=subset(revised,scope=scope,aggregation=aggregation,k=k,metric='hit_rate')
+        chart(summary.assign(strategy=summary.method.map(label)),'bar','strategy','value',labels={'value':'Held-out basket hit rate','strategy':'Strategy'})
+        table(summary)
+        st.caption('Hindsight upper bound selects the best strategy using test outcomes and cannot be deployed. All operational strategies use the same unresampled target baskets within each population.')
+        with st.expander('Policy decisions, uncertainty and availability'):
+            table(subset(data.table('policy_decisions'),origin_id=origin,country=country))
+            table(subset(data.table('revision_uncertainty'),scope=scope,aggregation=aggregation))
+            table(subset(data.table('strategy_availability'),origin_id=origin,country=country))
+            table(subset(data.table('budget_availability'),origin_id=origin,country=country,k=k))
+            table(subset(data.table('availability_coverage'),k=k))
+            table(subset(data.table('policy_regret'),origin_id=origin,country=country,k=k))
+            table(subset(data.table('cold_start'),origin_id=origin,country=country,k=k))
+            st.caption('Intervals are pointwise exploratory paired customer-cluster intervals, not simultaneous proof across the many comparisons. Cold-start sensitivity hides all target-market history.')
     frame = data.table('evaluation')
     if frame.empty:
         st.info('Chronological evaluation artifacts are unavailable.')
@@ -474,7 +544,8 @@ def evaluation(data, origin, country, manifest):
     tabs = st.tabs(['Selected market', 'All markets and periods', 'Uncertainty', 'Robustness', 'Greedy coverage', 'Personalized', 'Complementary products'])
     with tabs[0]:
         context = subset(values, origin_id=origin, country=country)
-        chart(context, 'bar', 'method', 'value', labels={'method': 'Strategy', 'value': metric.replace('_', ' ').capitalize()})
+        supported=context[context.evaluation_order_count>=5] if 'evaluation_order_count' in context else context
+        chart(supported, 'bar', 'method', 'value', labels={'method': 'Strategy', 'value': metric.replace('_', ' ').capitalize()})
         table(context)
         st.caption('Paired methods share the stated cohort, target orders and budget. Operational results include labeled fallbacks; A–C and A–D cohorts isolate directly eligible methods.')
         table(subset(data.table('selection'), origin_id=origin, country=country, experiment_id=experiment))
@@ -483,9 +554,10 @@ def evaluation(data, origin, country, manifest):
     with tabs[1]:
         table(values)
         if {'origin_id', 'method', 'value'}.issubset(values):
-            macro = values.groupby(['origin_id', 'method'], as_index=False)['value'].mean()
+            supported=values[values.evaluation_order_count>=5] if 'evaluation_order_count' in values else values
+            macro = supported.groupby(['origin_id', 'method'], as_index=False)['value'].mean()
             chart(macro, 'line', 'origin_id', 'value', color='method', markers=True,
-                  labels={'origin_id': 'Historical origin', 'value': 'Unweighted mean country metric'})
+                  labels={'origin_id': 'Historical origin', 'value': 'Mean among displayed markets (at least five baskets)'})
         for name in ['aggregate_evaluation', 'assortment_coverage', 'market_history', 'new_market_diagnostic']:
             aggregate = data.table(name)
             if not aggregate.empty:
@@ -553,17 +625,20 @@ def evaluation(data, origin, country, manifest):
     with tabs[4]:
         greedy = subset(selected, origin_id=origin, country=country)
         if 'method' in greedy:
-            greedy = greedy[greedy['method'].str.contains('greedy|global|local', regex=True)]
+            greedy = greedy[greedy['method'].isin(['greedy_global','greedy_local','global','local','hybrid','behavioral','transfer','similarity_product'])]
         table(greedy)
         rankings = subset(data.table('recommendations'), origin_id=origin, country=country)
         if 'method' in rankings:
             rankings = rankings[rankings['method'].str.contains('greedy')]
         table(rankings.head(2 * k), ['method', 'rank', 'product_id', 'product_name', 'marginal_gain', 'historical_support'])
         st.caption('Greedy selection chooses the product covering the most previously uncovered historical orders at each step. Historical marginal gains do not guarantee future gains.')
+        table(subset(data.table('method_runtime'),origin_id=origin,k=k))
     with tabs[5]:
         table(subset(data.table('personalized_evaluation'), origin_id=origin, k=k))
         st.caption('Personalized evaluation uses identified customers only, with separate warm/cold cohorts and repeat/novel-item tasks. Macro customer recall and order hit rate answer a different question from market assortment coverage.')
     with tabs[6]:
+        table(subset(data.table('association_operational'),origin_id=origin))
+        st.caption('Operational complement evaluation includes sparse and unseen markets, with explicit global-rule and popularity fallbacks. The directly eligible comparison below uses markets meeting local-rule support requirements.')
         table(subset(data.table('association_evaluation'), origin_id=origin))
         table(subset(data.table('association_future'), origin_id=origin).head(200))
         st.caption('Each eligible historical anchor hides the other future basket products. Scores first average across anchors within a basket and then across baskets. Complementary-product K is fixed at 5; historically unseen targets remain in the denominator.')

@@ -1,6 +1,6 @@
-# International Product Demand Analysis — Project Specification v3
+# International Product Demand Analysis — Final Research Specification v4
 
-> **v3 — proposed revision, December 2026:** retains the agreed v2 purpose, primary research question, Order Hit Rate@10, team roles and full planned functionality. This revision defines the experimental protocol, strategy-selection rule, implementation interfaces, fallback behavior and acceptance criteria. Once approved by the team, v3 replaces v2. The professor’s confirmation and actual deadlines must be recorded separately.
+> **Final methodology, December 2026.** This revision retains the research questions, method families and seven BI modules, and integrates offline TheLook acquisition, balanced evaluation, support-aware policies and full assortment experiments. Methodological requirements are distinct from execution status, which is established by actual artifacts and receipts. Academic approval is not asserted.
 
 **Course:** Business Intelligence (52718)
 
@@ -249,26 +249,13 @@ Preserve the original data separately from processed datasets.
 
 ### 9.2 Secondary dataset: TheLook eCommerce
 
-Source: https://console.cloud.google.com/marketplace/product/bigquery-public-data/thelook-ecommerce
+The supplied [Kaggle export](https://www.kaggle.com/datasets/mustafakeser4/looker-ecommerce-bigquery-dataset) is a separate synthetic supplementary dataset. Accept local ZIP or CSV directories using `--local-source` or `IPDA_THELOOK_SOURCE`; local use requires no cloud or Kaggle API credentials. Preserve the optional schema-inspected, dry-run and billing-capped BigQuery alternative.
 
-Implement TheLook eCommerce as a second, supplementary experimental dataset using the same pipeline and a separate configuration. Its synthetic behavior must not be pooled with UCI results or treated as real-world replication.
+Validate actual schemas, all primary/foreign keys, order completeness, timestamps, statuses, country, product, category and pricing semantics. Inspect inventory, distribution centers and events when present; exclude browsing, inventory availability and personal attributes from model features. Preserve archive/file checksums and observed coverage. An unknown snapshot/version date remains unknown, not the latest official BigQuery snapshot.
 
-Retrieve the required information from the following tables:
+Use gross fully delivered baskets, including later-returned deliveries. Canonical time is the maximum order creation, item creation and delivery timestamp over all order items. This conservatively handles items created after order creation or delivery. Final status and future returns do not select historical purchases. Distinct source item IDs represent units; sale price determines value. USD is an inherited convention because the CSV has no currency field. Snapshot country/category have no historical change log; disclose that limitation.
 
-- users
-- orders
-- order_items
-- products
-
-Include inventory information only where it supports a clearly defined additional business analysis.
-
-Transform the extracted records into the common analytical schema.
-
-Store a fixed dataset snapshot with a documented extraction date, source table names, SQL queries, observed date range, row counts and file checksums. Verify access and schema before extraction; use a consistent completed-purchase definition and documented treatment of order status, product IDs, price and country. Query only needed columns and dates, check estimated bytes before running paid queries, and never commit credentials or personal fields. If access is blocked, retain the tested adapter and document the blocker; never substitute fabricated data or report fixture results as TheLook findings.
-
-Use TheLook to evaluate whether the framework can be applied to a different retail domain and database structure.
-
-TheLook contains synthetic customer behavior. Treat its results as supplementary methodological experiments, not independent confirmation of real purchasing preferences.
+Do not apply UCI cancellation, duplicate-line or administrative-code rules mechanically to this dataset. Evaluate datasets independently; synthetic behavior does not establish commercial replication.
 
 ### 9.3 Multi-dataset requirements
 
@@ -526,7 +513,9 @@ Use a separate evaluation procedure to determine whether associations identified
 
 Do not claim that offering a bundle will increase sales without experimental evidence.
 
-## 14. Market-adaptive strategy selection
+## 14. Original market-adaptive strategy selection
+
+This policy remains a baseline. Section 30 defines the principal revised evidence-aware policy and comparative evaluation.
 
 Develop a reproducible decision policy, not a hindsight ranking of test results. At each origin, compare A (global), B (local), C (validation-selected hybrid) and D (behavioral communities). The primary selector uses Order Hit Rate@10 and a predefined minimum meaningful improvement of 1 percentage point (0.01 absolute). This is an experimental decision threshold, not a claim about financial break-even. Report sensitivity at 0, 0.005, 0.02 and 0.05 without using final tests to select the deployed rule.
 
@@ -816,79 +805,19 @@ Include at least one example where a more complicated localized approach provide
 
 ## 19. System architecture
 
-Separate data preparation, analytical methods, experimental evaluation and application presentation.
+The project uses Python, Pandas, NumPy, sparse SciPy operations and scikit-learn; Streamlit and Plotly provide the BI application. Association rules use binary sparse matrix co-occurrence. Artifacts use Parquet/CSV and JSON manifests.
 
-Use a modular architecture that allows independent development and testing.
+- `src/data/`: acquisition, source validation and dataset-specific preparation.
+- `src/analytics/`: demand, similarity and associations.
+- `src/recommendations/`: shared sparse historical models.
+- `src/evaluation/`: chronological targets, metrics, experiments, uncertainty and robustness.
+- `src/strategy/`: original and paired-shrinkage policies.
+- `src/artifacts.py`: publication, integrity and export interfaces.
+- `scripts/`: executable acquisition, experiments, checks, verification and research materials.
+- `dashboard/app.py`, `dashboard/views.py`: seven application modules.
+- `config/`, `tests/`, `results/`, `notebooks/`, `report/`: settings, verification and deliverables.
 
-Establish the following repository structure:
-
-```
-international-product-demand-analysis/
-├── README.md
-├── PROJECT.md
-├── requirements.txt
-├── .gitignore
-├── config/
-│   ├── settings.yaml
-│   └── origins.yaml
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── sample/
-├── notebooks/
-│   ├── data_exploration.ipynb
-│   ├── demand_analysis.ipynb
-│   ├── behavioral_analysis.ipynb
-│   └── evaluation_analysis.ipynb
-├── src/
-│   ├── data/
-│   │   ├── download.py
-│   │   ├── preprocessing.py
-│   │   └── schema.py
-│   ├── analytics/
-│   │   ├── demand.py
-│   │   ├── market_similarity.py
-│   │   └── associations.py
-│   ├── recommendations/
-│   │   ├── popularity.py
-│   │   ├── hybrid.py
-│   │   ├── behavioral.py
-│   │   ├── collaborative.py
-│   │   ├── greedy_coverage.py
-│   │   └── cross_market.py
-│   ├── evaluation/
-│   │   ├── split.py
-│   │   ├── metrics.py
-│   │   ├── experiments.py
-│   │   ├── robustness.py
-│   │   ├── personalized.py
-│   │   └── association_metrics.py
-│   └── strategy/
-│       └── selection.py
-├── dashboard/
-│   ├── app.py
-│   └── pages/
-├── scripts/
-│   ├── prepare_data.py
-│   ├── run_analysis.py
-│   ├── run_evaluation.py
-│   └── build_dashboard_artifacts.py
-├── results/
-├── tests/
-└── report/
-```
-
-Use Python as the primary programming language.
-
-Use Pandas, NumPy, SciPy and scikit-learn for data analysis and recommendation methods.
-
-Use mlxtend or an equivalent suitable library for association-rule mining.
-
-Use Streamlit and Plotly for the interactive application.
-
-Use Parquet and CSV for analytical outputs.
-
-Do not introduce a separate backend server, production database or cloud infrastructure unless required.
+No separate backend, production database or cloud service is required for the local workflow.
 
 ## 20. Shared technical interfaces
 
@@ -965,328 +894,31 @@ Use a shared configuration file for:
 - Association thresholds.
 - Random seeds.
 
-Avoid hardcoding experiment-specific settings throughout the codebase. Store all defaults specified in v3 in versioned configuration and export the resolved configuration with each run. Document one command sequence to prepare datasets, run development/validation, freeze the protocol, run final tests, generate dashboard artifacts and launch the application. Use fixed random seeds, pinned compatible dependencies, sparse operations, caching of repeated historical fits, and bounded worker counts. Cache keys must include source snapshot, cutoff, method, catalog and configuration; never reuse a fitted model from a later cutoff. Separate quick fixture/smoke runs from full experiments. Fixtures must never be shown as real results.
+Avoid hardcoding experiment-specific settings throughout the codebase. Store all declared defaults in versioned configuration and export the resolved configuration with each run. Document one command sequence to prepare datasets, run development/validation, freeze the protocol, run final tests, generate dashboard artifacts and launch the application. Use fixed random seeds, pinned compatible dependencies, sparse operations, caching of repeated historical fits, and bounded worker counts. Cache keys must include source snapshot, cutoff, method, catalog and configuration; never reuse a fitted model from a later cutoff. Separate quick fixture/smoke runs from full experiments. Fixtures must never be shown as real results.
 
-## 21. Team responsibilities
+## 21. Review responsibilities
 
-Maintain the existing five team members and general roles while assigning each member a substantive technical workstream.
+All components are implemented as an integrated project. Existing responsibilities identify review domains, without assigning unfinished implementation work or asserting anyone's contribution or approval.
 
-Develop all major components in parallel using the agreed data schema and shared interfaces. The first reference prototype establishes the integration contract, not a reduction of the final scope.
+| Member | Review domain |
+| --- | --- |
+| JaeHakJin | Architecture, integration, adaptive policy and reproducibility |
+| Roni | Acquisition, preprocessing, demand and market intelligence |
+| 배수홍 | Recommendations, customer communities, CF, greedy and transfer |
+| Deividas | Experimental design, baselines, metrics and uncertainty |
+| 에이데다소이 | Application, product associations, report, presentation and demo |
 
-### JaeHakJin — Project Lead, Architecture and Strategy Integration
+## 22. Integration contracts
 
-Own the overall technical architecture and market-adaptive strategy selection component.
+Shared canonical data, recommendation/evaluation schemas and artifact manifests connect all components. Tests cover individual methods, full workflows and their historical information boundaries. Fixtures remain separate from actual research data.
 
-Responsibilities:
+## 23. Version control and collaboration
 
-- Establish and maintain the GitHub repository, and decide the final repository structure (current repo: github.com/ava-builds/global-vs-local-bi, which already holds Roni’s UCI and TheLook sample data).
-- Keep the Notion specification, task ownership and deadlines up to date, with one owner, one reviewer and one target date per task. Coordinate team approval of v3 and record the professor’s response.
-- Define shared interfaces with the other members.
-- Coordinate project configuration and development environments.
-- Implement the market-adaptive strategy selection logic.
-- Integrate analytical outputs and application components.
-- Maintain project-wide reproducibility.
-- Coordinate testing and resolve integration issues.
-- Document architectural decisions.
-- Coordinate milestones and final submission.
+Only `projects/International Product Demand Analysis/` in the Jjin123-dev/CAU-Business-Intelligence-2026 fork may change. Preserve the proposal PDF; exclude raw data, archives, credentials, caches and unnecessary temporary outputs. Use logical commits and normal pushes to main. Do not alter shared workflows, other teams or upstream history. Human academic review and course submission remain separate from technical execution; approvals and individual contributions are not inferred.
 
-Deliverables:
+## 24. Execution evidence
 
-- Working repository architecture.
-- Shared configuration.
-- Strategy selection implementation.
-- Integrated application.
-- Architecture and strategy report sections.
-
-### Roni — Data Engineering and International Demand Intelligence
-
-Own dataset acquisition, preprocessing and descriptive international demand analysis.
-
-Responsibilities:
-
-- Download and verify UCI Online Retail II.
-- Investigate data quality and original dataset structure.
-- Implement the preprocessing pipeline.
-- Produce the standardized analytical dataset.
-- Analyze missing identifiers, returns and bulk-purchasing behavior.
-- Implement global and market-level demand statistics.
-- Calculate product penetration and local demand lift.
-- Implement market similarity analysis.
-- Develop data quality and demand analysis outputs.
-- Implement TheLook extraction and standardization, verify access and record the fixed snapshot, using the documented access-blocker procedure if required.
-
-Deliverables:
-
-- Reproducible data preparation pipeline.
-- Processed analytical dataset.
-- Data quality report.
-- Market profiles and demand intelligence outputs.
-- Dataset and exploratory analysis report sections.
-
-### 배수홍 — Recommendation Methods and Collective Purchasing Intelligence
-
-Own the core recommendation and behavioral modeling methods.
-
-Responsibilities:
-
-- Implement country-specific popularity rankings.
-- Implement hybrid global-local recommendations.
-- Construct customer-product interaction matrices.
-- Develop behavioral customer communities.
-- Implement behavior-informed market recommendations.
-- Implement item-based collaborative filtering, greedy global/local order coverage and the cross-market collective-intelligence fallback using the shared interfaces.
-- Provide interpretable behavioral analysis outputs.
-- Document method parameters and assumptions.
-- Coordinate recommendation interfaces with the Evaluation Lead.
-- Investigate method behavior and computational limitations.
-
-Deliverables:
-
-- Local and hybrid recommendation implementations.
-- Behavioral recommendation implementation.
-- Customer community analysis.
-- Personalized collaborative filtering, greedy assortment coverage and cross-market transfer implementations.
-- Recommendation and social computing report sections.
-
-### Deividas — Experimental Design, Baselines and Evaluation
-
-Own the experimental methodology and independent comparison of recommendation strategies.
-
-Responsibilities:
-
-- Define the chronological evaluation protocol, including the multiple evaluation periods.
-- Provide the shared splitting and evaluation functions that every experiment uses, including the association evaluation.
-- Build the first end-to-end reference prototype from this specification: one reproducible UCI data path, canonical schema, configured chronological split, global/local/basic hybrid reference rankings, validated metrics and a small dashboard-compatible artifact output for at least one market. Use development/validation data only. Temporary method implementations are allowed but must be labeled as reference code and replaced by reviewed shared components rather than maintained as competing implementations. This first prototype does not transfer ownership of other workstreams to the Evaluation Lead.
-- Implement the global popularity baseline.
-- Implement standardized evaluation metrics.
-- Establish market-level and personalized evaluation procedures.
-- Develop reusable experiment execution functions.
-- Compare recommendation strategies across countries.
-- Evaluate sensitivity to historical data availability.
-- Investigate the effects of bulk purchasing and dominant customers.
-- Analyze performance stability and uncertainty.
-- Evaluate the market-adaptive strategy against the global baseline.
-- Conduct the supplementary TheLook experiments using the fixed snapshot and record any access or coverage limitation.
-- Translate experimental findings into business interpretations.
-
-Deliverables:
-
-- Global baseline implementation.
-- Evaluation framework.
-- Experiment results and comparison visualizations.
-- Robustness and uncertainty analyses.
-- Evaluation and findings report sections.
-
-### 에이데다소이 — BI Application, Product Relationships and Demonstration
-
-Own the business-facing application and product association analysis.
-
-Responsibilities:
-
-- Design the application workflow around the merchandising scenario.
-- Develop the Streamlit dashboard structure.
-- Implement product association and market basket analysis.
-- Own the association evaluation (15.6): test whether training-period associations are reproduced in later baskets, against a popularity baseline, and compare the UCI UK and at least one eligible non-UK market, and the equivalent TheLook reference and non-reference markets when supported by the data.
-- Create market-specific complementary product recommendations.
-- Develop the assortment planning interface.
-- Integrate demand analysis, behavioral analysis and evaluation outputs.
-- Implement business-oriented visualizations.
-- Develop CSV export functionality.
-- Conduct application usability and functional testing.
-- Coordinate final slides and demonstration video using actual project results.
-
-Deliverables:
-
-- Product association implementation and association evaluation results.
-- Interactive BI application.
-- Business scenario and application workflow.
-- Demonstration materials.
-- Application and business implications report sections.
-
-### Shared responsibilities
-
-Require every team member to:
-
-- Develop and maintain their assigned technical component.
-- Document their methodology and results.
-- Contribute to the shared project specification.
-- Review relevant work from another team member according to the following proposed cross-review assignments, with the lead resolving interface conflicts.
-- Participate in integration and testing.
-- Write their corresponding report section.
-- Contribute to the final presentation and demonstration.
-
-Do not assign any member exclusively to presentation preparation or administrative coordination.
-
-Proposed cross-review ownership (one primary reviewer per workstream; confirm in Notion):
-
-| Owner | Reviewer | Review focus |
-| --- | --- | --- |
-| JaeHakJin | Deividas | Adaptive selection and integration, validation-only decisions |
-| Roni | 배수홍 | Data schema, basket/customer integrity and method inputs |
-| 배수홍 | Deividas | Recommendation contracts, temporal leakage, correctness |
-| Deividas | Roni | Split integrity, metric denominators and reproducibility |
-| 에이데다소이 | JaeHakJin | Association evaluation, artifact integration and demonstration |
-
-Codex may generate and test code for every workstream. Each assigned owner remains responsible for understanding the code, verifying the outputs and documenting their contribution. Reviewers must inspect actual test and experiment outputs rather than accepting generated claims. Use separate branches and agree on shared interfaces before parallel Codex sessions modify overlapping modules.
-
-## 22. Parallel implementation workflow
-
-Avoid development dependencies that prevent members from starting their work.
-
-Create the shared data schema, repository structure and sample analytical records at the beginning of implementation.
-
-Use sample records and interface-compatible placeholder outputs while individual components are under development. Mark fixtures with a separate dataset_id and manifest flag; prohibit their use in final report figures, demo results and real-data artifact directories.
-
-Clearly distinguish development fixtures from actual experimental data.
-
-### Initial development
-
-Project Lead:
-
-- Establish architecture, configuration and interfaces.
-- Create the repository and coordinate branches.
-
-Data Lead:
-
-- Acquire and profile the primary dataset.
-- Begin preprocessing and market analysis.
-
-Method Lead:
-
-- Implement recommendation interfaces.
-- Develop ranking and interaction-matrix methods using sample data.
-
-Evaluation Lead:
-
-- Implement chronological splitting, baseline rankings and evaluation metrics.
-- Validate metric calculations using controlled examples.
-
-Dashboard Lead:
-
-- Develop the application layout.
-- Implement association-rule functions.
-- Build the business scenario workflow using sample outputs.
-
-### Main development
-
-Connect each component to the actual processed data.
-
-Conduct initial experiments without accessing the final test results for method selection. Before final evaluation, record the exact configuration, source checksums, protocol and code commit in the Decisions Log. All owners must agree on the frozen configuration; any change after test results are inspected is labeled exploratory.
-
-Integrate real analytical outputs into the application.
-
-Resolve interface discrepancies through the shared specification.
-
-### Final integration
-
-Finalize method parameters using validation data.
-
-Run the final evaluation.
-
-Integrate verified results into the dashboard.
-
-Complete the demonstration scenario, report and presentation.
-
-## 23. Collaboration and version control
-
-Use Notion for coordination and GitHub for implementation.
-
-Maintain the following Notion sections:
-
-- Project specification.
-- Team responsibilities.
-- Tasks and schedule.
-- Meeting notes.
-- Decisions log.
-- Project files.
-- Experimental findings.
-- Blockers and integration issues.
-
-Maintain professor observer access to the relevant collaboration workspace.
-
-Use separate Git branches for individual components.
-
-Suggested branches:
-
-- architecture-integration
-- data-demand-analysis
-- recommendation-methods
-- evaluation-framework
-- dashboard-associations
-
-Merge completed components through pull requests.
-
-Require interface compatibility, passing automated checks and reviewer verification before merging substantial changes. Keep source code, configuration, reproducible extraction queries, tests and small explicitly marked fixtures in version control; store large generated artifacts outside Git and document how to regenerate or retrieve them. Do not claim a successful run unless the command actually executed and produced verified outputs.
-
-Keep raw datasets, credentials, temporary AI instructions and unnecessary generated files outside version control.
-
-Maintain meaningful commit messages and a clear record of individual contributions.
-
-Use the project specification as the shared source of truth for implementation decisions.
-
-## 24. Development milestones
-
-| Milestone | Target date | Coordinator |
-| --- | --- | --- |
-| Updated specification on Notion | Sun 6 Dec (existing v2 target; v3 approval to be confirmed) | 에이데다소이 |
-| First prototype (Deividas) | Mon 7 Dec, around lunch | Deividas |
-| Week 15 results presentation slides | Tue 8 Dec | 에이데다소이 |
-| Final evaluation and integration | [date] | JaeHakJin |
-| Week 16 submission: code, report, demo video | [date] | JaeHakJin |
-
-JaeHakJin fills in the remaining dates and confirms owners/reviewers in the Notion task board. The December 7 and December 8 targets are retained from v2; the exact Week 16 submission date and final integration deadline have not been supplied and must be confirmed, not invented.
-
-### Milestone 1 — Specification and technical foundation
-
-- Finalize the primary dataset.
-- Establish the repository.
-- Confirm shared data and method interfaces.
-- Update individual responsibilities.
-- Create sample analytical records.
-- Establish the dashboard structure.
-- Define the experimental protocol.
-
-### Milestone 2 — Reference system and integration contract
-
-- Complete primary data preprocessing.
-- Produce international demand statistics.
-- Implement global and local recommendation methods.
-- Complete the evaluation pipeline.
-- Produce initial validation results.
-- Connect the dashboard to actual analytical outputs.
-- Validate shared interfaces and freeze evaluation origins, metrics and candidate contracts.
-
-### Milestone 3 — Collective intelligence and strategy selection
-
-- Implement hybrid recommendations.
-- Implement behavioral customer analysis.
-- Implement behavior-informed market recommendations.
-- Complete product association analysis.
-- Implement market-adaptive strategy selection.
-- Integrate all primary application modules.
-- Implement greedy order coverage, personalized collaborative filtering, cross-market transfer and both dataset adapters in parallel.
-- Complete the fixed TheLook snapshot and schema checks, or record access limitations.
-
-### Milestone 4 — Final evaluation and presentation
-
-- Finalize parameters.
-- Conduct the untouched test-period evaluation.
-- Complete robustness analysis.
-- Evaluate associations and personalized recommendations independently.
-- Execute both dataset pipelines and generate consistent dashboard artifacts; report any blocked data-dependent outputs explicitly.
-- Interpret the main findings.
-- Complete the business demonstration.
-- Present the working system.
-
-### Milestone 5 — Final submission
-
-- Complete the report.
-- Finalize source code and documentation.
-- Record the demonstration video.
-- Verify reproducibility.
-- Submit all required project materials.
-
-The milestone sequence establishes dependencies and integration checkpoints, not optional scope. Parallel development and Codex assistance should be used to complete the full planned system. Do not relax evidence quality or label unexecuted work as complete to meet a deadline.
+Implementation status comes from actual dataset validation, successful command receipts, completed experimental cells, independent arithmetic checks and final tests. Computational cost does not justify reducing the configured grid without disclosure. Compatible checkpoints and equivalent optimizations support full execution. Every numerical research claim must match generated artifacts.
 
 ## 25. Full implementation scope, fallback behavior and acceptance tests
 
@@ -1431,3 +1063,28 @@ Do not define project success solely by whether the proposed methods outperform 
 A finding that localization provides limited benefits in certain markets remains useful when supported by a valid evaluation.
 
 The final contribution is a Business Intelligence framework that helps international retailers understand collective purchasing behavior and make informed decisions about when, where and how to adapt their product assortment strategies.
+
+
+## 30. Revised comparative methodology
+
+The original policy remains a baseline. The principal evidence-aware policy uses paired per-market validation hit differences, a zero-gain prior of 50 effective customer clusters, at least ten validation clusters, historical eligibility and a 0.5 percentage-point practical margin after deducting one cluster-robust standard error. A posterior-mean sensitivity omits the uncertainty penalty. Local wins a simplicity tie within the practical margin. These settings are declared before revised test execution; test results never select them.
+
+Compare always global, local with explicit fallback, always hybrid, original policy, both revised policies and an unattainable hindsight oracle. The oracle chooses the best global/local/hybrid separately per held-out market, origin and K; policy regret uses that same action set. Report selections by market, period and training support. Simpler strategies may outperform adaptation.
+
+Preserve order-weighted micro outcomes and add equal-market macro outcomes, UK-only, non-UK and training-support groups: unseen, fewer than 50, 50–199, 200–999 and 1000+ orders. Pool a market's periods before equal weighting. A separate global baseline excludes UK history; do not replace the original strategy or balance test demand artificially.
+
+Include every target market operationally, including newly observed markets. Report direct applicability, fallback quality, market/order coverage and reasons separately. Fully hidden-country sensitivity removes its orders and exclusive products before constructing a global fallback. Full history-reduction grids retain all configured sizes and seeds.
+
+Continuous related-market purchasing uses square-root normalized product distributions, three supported donors, donor reliability n/(n+50), and local/transfer shrinkage n/(n+200). Compare cosine transfer, global popularity and verified category-level similarity. UCI lacks category labels and uses a disclosed fallback. Construct representations from history only; report neighbor stability across periods. A wholly unseen market cannot obtain behavior-derived neighbors.
+
+Greedy order-coverage selection is evaluated alongside global/local/hybrid and collective approaches on the same candidates, budgets, markets, targets and periods. Include paired uncertainty, recall/value/product coverage, marginal gains and measured runtime. A heuristic is not an optimal future assortment.
+
+Retain exact-duplicate removal primarily and compare retaining identical paid lines. Verify binary basket invariance empirically; rerun quantity/value weighting, demand distributions and recommendation outcomes. Identical lines alone cannot reveal whether repetition was accidental or genuine.
+
+Paired uncertainty retains customer clusters across periods and anonymous singleton orders. Report pointwise bootstrap intervals and approximate simultaneous family bounds where support allows. Numerous comparisons remain exploratory, and low-support bounds remain unavailable. Cross-dataset uncertainty describes different recorded populations, not generalization to commerce.
+
+Checkpoint identities include effective code/configuration, preprocessing/source fingerprints, cutoffs, features, seeds, method parameters and upstream validation hashes. Use atomic writes. Scope model caches to actual model dependencies so presentation edits do not trigger refitting. Manifests include pipeline identity and reject incompatible or stale outputs.
+
+The manager-facing workflow selects dataset, market, campaign and slots; explains the recommended strategy and evidence; displays featured products; compares global/local/hybrid; and exports exactly the displayed list. Detailed diagnostics remain in research views. Displayed small community groups are suppressed; anonymized personal examples omit historical purchase profiles.
+
+Deliver a concise combined research narrative, technical appendix, figures, four executed notebooks per dataset, updated presentation and genuine application captures/video. Provide isolated project checks instead of modifying shared CI. The methodology document records operational assumptions, and execution receipts establish completed work separately. Earlier UCI results informed this revision; describe the revised UCI study as reanalysis, not untouched confirmation.
