@@ -13,6 +13,8 @@ from pptx.util import Inches,Pt
 
 from src.artifacts import load_manifest,read_table
 from src.common import ROOT,checksum,json_write,now,save_table
+from scripts.audit_reporting import (check_audit_dependencies, collective_interpretation, localization_interpretation,
+    observed_policy_summary, policy_interpretation, thelook_interpretation, uncertainty_interpretation, write_audit_report)
 
 METHODS=['global','global_no_uk','local','hybrid','policy','policy_shrinkage','policy_mean',
          'behavioral','transfer','similarity_product','similarity_category','greedy_global','greedy_local','oracle_hindsight']
@@ -21,7 +23,7 @@ LABELS={'global':'Global popularity','global_no_uk':'Global without UK history',
     'policy_mean':'Shrunk mean sensitivity','behavioral':'Customer communities','transfer':'Cosine transfer',
     'similarity_product':'Continuous product similarity','similarity_category':'Category similarity',
     'greedy_global':'Global greedy coverage','greedy_local':'Local greedy coverage',
-    'oracle_hindsight':'Hindsight bound (unattainable)'}
+    'oracle_hindsight':'Global/local/hybrid hindsight bound (unattainable)'}
 
 
 def md(frame,max_rows=40):
@@ -54,7 +56,9 @@ def read_study(dataset):
         tables[name]=read_table(directory,name,manifest)
     quality=json.loads((directory/'data_quality.json').read_text(encoding='utf-8'))
     summary=json.loads((directory/'global_summary.json').read_text(encoding='utf-8'))
-    return {'dataset':dataset,'directory':directory,'manifest':manifest,'tables':tables,'quality':quality,'summary':summary}
+    study={'dataset':dataset,'directory':directory,'manifest':manifest,'tables':tables,'quality':quality,'summary':summary}
+    check_audit_dependencies(study)
+    return study
 
 
 def value(study,method,scope='all',aggregation='micro',k=10,metric='hit_rate'):
@@ -78,6 +82,8 @@ def effect(study,method,scope='all',aggregation='micro'):
     if not len(selected):
         return 'uncertainty unavailable'
     row=selected.iloc[0]
+    if not np.isfinite(row.lower) or not np.isfinite(row.upper):
+        return f"{100*row.difference:+.2f} percentage points (confidence bounds unavailable)"
     return f"{100*row.difference:+.2f} percentage points (pointwise 95% paired interval {100*row.lower:+.2f} to {100*row.upper:+.2f})"
 
 
@@ -116,6 +122,14 @@ Local popularity can represent minority-market demand that a volume-weighted glo
 
 Greedy selection addresses overlap among featured products rather than localization itself. A larger historical marginal gain does not guarantee later improvement. Related-market methods use collective purchasing distributions; customer communities are separate descriptive fits and weak separation does not establish natural segments.
 
+## Audit interpretation
+
+{thelook_interpretation(study) if dataset=='thelook' else localization_interpretation(study)}
+
+{policy_interpretation(study)}
+
+{uncertainty_interpretation(study)}
+
 ## Limits
 
 {q.get('purchase_definition',q.get('duplicate_policy','See the dataset quality report.'))}
@@ -137,7 +151,10 @@ def appendix(study,output):
     lines=[f"# Technical appendix: {study['dataset']}",'',
         'All tables derive from this dataset only. Undefined values are not zeros. Filters below select representative displays; full artifacts retain all rows.',
         '', 'Source manifest SHA-256: `'+checksum(study['directory']/'manifest.json')+'`.',
-        '', 'Paired intervals are pointwise percentile bootstrap bounds. Simultaneous bounds use a Bonferroni normal approximation with cluster-robust influence standard errors; fewer than 30 clusters have no such bound. Both remain assumption-dependent exploratory summaries.']
+        '', 'Paired intervals are pointwise percentile bootstrap bounds. Simultaneous bounds use a Bonferroni normal approximation over the 120 global-baseline method/budget/population/weighting contrasts in revision_uncertainty per dataset. Other contrasts are pointwise exploratory analyses outside this family. Sparse discordant theLook outcomes weaken normal approximations.',
+        '', uncertainty_interpretation(study), '', policy_interpretation(study),
+        '', 'Requested-budget applicability is in budget_availability. strategy_availability is a legacy stored-ranking diagnostic; its flag does not establish a completely filled, fallback-free requested assortment.',
+        '', '[Full research audit and hypothesis assessment](../evaluation_audit.md)' if study['dataset']=='thelook' else '[Full research audit and hypothesis assessment](evaluation_audit.md)']
     for name in names:
         frame=tables[name]
         if name=='revision_period_summary':
@@ -149,6 +166,17 @@ def appendix(study,output):
         elif name in ['history_gain_summary','duplicate_sensitivity','semantic_sensitivity'] and len(frame):
             frame=frame[(frame.k==10)&(frame.metric=='hit_rate')]
         lines.extend(['',f'## {name.replace("_"," ").capitalize()}','',md(frame,60)])
+    for name in ['audit_catalog_diagnostics','audit_category_diagnostics','audit_gain_concentration',
+                 'audit_policy_contexts','audit_bootstrap_sensitivity','assortment_coverage_corrections']:
+        frame=read_table(study['directory'],name,study['manifest'])
+        if len(frame):
+            if name=='audit_catalog_diagnostics':
+                frame=frame[frame.country.eq('ALL')&frame.k.eq(10)]
+            elif name=='audit_category_diagnostics':
+                frame=frame[frame.country.eq('ALL')]
+            elif name=='audit_gain_concentration':
+                frame=frame[frame.country.isin(['ALL','non_UK','EIRE'])]
+            lines.extend(['',f'## {name.replace("_"," ").capitalize()}','',md(frame,60)])
     (output/'technical_appendix.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
 
 
@@ -251,7 +279,7 @@ For TheLook, final order status would reveal future outcomes at creation time. I
 
 The study retains seven research questions about market demand, global representation, localization, sparse-history hybrids, collective behavior, associations and temporal stability. Expectations H1–H7 are investigated rather than assumed true.
 
-UCI has three two-month validation/test pairs in 2011. TheLook has independent tests in March–April, July–August and November–December 2023, with a 2022 initial history. Intervals are half-open and contain complete baskets; the incomplete final month is excluded. Each recommendation is fitted before its test campaign. Hyperparameters, eligibility and policy choices use training/validation only. Earlier UCI findings motivated the revision, so the revised UCI analysis is reanalysis rather than untouched confirmation.
+UCI has three two-month validation/test pairs in 2011. TheLook has non-overlapping test windows in March–April, July–August and November–December 2023, with a 2022 initial history. Intervals are half-open and contain complete baskets; the incomplete final month is excluded. Each recommendation is fitted before its test campaign. Hyperparameters, eligibility and policy choices use training/validation only. Earlier UCI findings motivated the revision, so the revised UCI analysis is reanalysis rather than untouched confirmation.
 
 Global and local popularity use distinct-order penetration. Hybrids shrink local evidence toward global patterns. Customer communities use normalized customer/product profiles, SVD and K-means; cross-market transfer instead combines related markets' purchasing distributions. The revised continuous approach uses normalized square-root distributions, reliable donors and local shrinkage. Category similarity is available only in TheLook; UCI has no verified category field. Basket rules and item CF provide separate complementary-product and personalized tasks. These methods use collective purchases, without asserting social connections or influence.
 
@@ -279,9 +307,15 @@ TheLook's revised policy retains global for every evaluated market-origin decisi
 
 ![Comparison of order-weighted and equal-market outcomes](figures/revised_comparison.png)
 
+{thelook_interpretation(t).split(chr(10)+chr(10))[0]}
+
+{thelook_interpretation(t).split(chr(10)+chr(10))[-1]}
+
 ## Does UK dominance change the conclusion?
 
 {md(pd.DataFrame(differences))}
+
+{localization_interpretation(u)}
 
 Compare the local/hybrid gains across all orders, non-UK orders and equal-market weighting before recommending a universal localization policy. The separate non-UK-trained global baseline tests dominant-market influence without changing the test population. Macro outcomes emphasize smaller markets; they can also be sensitive to sparse markets and therefore belong alongside support groups and uncertainty. No test demand was artificially balanced.
 
@@ -293,9 +327,13 @@ In UCI's 200–999 historical-order band, hybrid hit rate is {100*value(u,'hybri
 
 The original policy can fall back even when pooled validation gains are positive because its monthly minimum and stability conditions are not met. The revised policy replaces hard monthly agreement with shrinkage and a paired uncertainty penalty, while still rejecting unsupported local methods. The mean-only comparison separates uncertainty conservatism from shrinkage itself. Neither higher localization frequency nor a lower hindsight gap establishes future commercial value. Market-level evidence, support bands and policy regret are provided in the technical appendices.
 
+{observed_policy_summary(studies)} Revised policy selection at K=10 is reused at K=5 and K=20 and only considers global/local/hybrid. Therefore the experiment does not establish the best budget-specific policy or adaptation over greedy and continuous methods. The revised policy's improvement over the original does not justify its complexity against always-local.
+
 ## Are collective relationships useful?
 
 {md(pd.DataFrame(community))}
+
+{collective_interpretation(u)}
 
 Silhouette and seed ARI describe different properties: separation and reproducibility. Weak values do not support claims of natural customer segments. Continuous market similarity avoids imposing discrete clusters, but related markets need not improve the featured list. Its UCI order-weighted difference is {effect(u,'similarity_product')}; TheLook's is {effect(t,'similarity_product')}. Category-level transfer, cosine transfer and global baselines remain visible even when they outperform the newer method.
 
@@ -325,6 +363,10 @@ The following controlled-history comparison holds market/origin composition fixe
 
 ## Implications and limits
 
+{uncertainty_interpretation(u).split(chr(10)+chr(10))[0]}
+
+TheLook's identical observed hit differences can produce [0, 0] intervals. This does not establish future or practical equivalence. Its sparse discordant hits also weaken normal approximations despite a large total customer count. Additional pointwise policy/greedy contrasts are outside the 120-comparison simultaneous family per dataset.
+
 Use a global assortment when local history is absent, method eligibility is not met, or paired validation does not justify a practical change. Consider local or hybrid lists when supported purchasing differences persist and validate better on the market objective. A manager focused on representing distinct baskets should also compare greedy coverage, independently of whether the list is global or localized. Similarity and communities deserve adoption only when they improve later outcomes, not because their visualizations appear convincing.
 
 Pointwise intervals use 1,000 paired customer-cluster bootstrap replicates; customers remain linked across origins, and anonymous orders are singletons. Simultaneous normal-approximation family bounds in the appendix help qualify exploratory comparisons. Low-support intervals, unobserved dependence among anonymous purchases and only three campaigns limit precision. Confidence within these recorded populations is distinct from uncertainty about another retailer. Country/category snapshot histories, exposure, inventory and merchandising interventions are unavailable. Recorded value is neither profit nor incremental revenue.
@@ -333,7 +375,7 @@ The answer to the main question is conditional: localization is useful when suff
 
 ## Evidence and reproducibility
 
-Full tables: [UCI appendix](technical_appendix.md), [TheLook appendix](thelook/technical_appendix.md). Methods: [declared revision protocol](revision_methodology.md). Execution and tests: [reproducibility](reproducibility.md). Source fingerprints, exact dates, exclusions, complete grids and independent arithmetic checks remain in `results/<dataset>/`. The README gives complete acquisition, execution and app commands.
+Full tables: [UCI appendix](technical_appendix.md), [TheLook appendix](thelook/technical_appendix.md). The [final research audit](evaluation_audit.md) maps every question/hypothesis to evidence and records corrections and limitations. Methods: [declared revision protocol](revision_methodology.md). Execution and tests: [reproducibility](reproducibility.md). Source fingerprints, exact dates, exclusions, complete grids and independent arithmetic checks remain in `results/<dataset>/`. The README gives complete acquisition, execution and app commands.
 '''
     (ROOT/'report/report.md').write_text(text,encoding='utf-8',newline='\n')
     return decisions,period
@@ -375,7 +417,8 @@ def slides(studies,decisions,period):
         'Original: minimum validation/month support plus gains in both months.',
         'Revised: paired gain, shrinkage, uncertainty penalty and practical margin.',
         'Compare fixed strategies and hindsight regret; retain negative results.',
-        'The oracle is unattainable and never selects a deployable strategy.'])
+        'Selection at K=10 transfers to K=5/20; only global/local/hybrid are actions.',
+        'The global/local/hybrid hindsight bound is unattainable; other methods can exceed it.'])
     add('Collective behavior and coverage',[
         'Customer communities: report separation and seed stability honestly.',
         'Continuous donors: normalized product/category demand, historical inputs only.',
@@ -387,7 +430,12 @@ def slides(studies,decisions,period):
         'All target markets remain in operational comparisons; label every fallback.',
         'Fully hidden-country and complete ten-seed history grids test support limits.',
         'Paired customer bootstrap; period consistency and practical magnitude.',
+        'Full all-market/non-UK macro confidence bounds are unavailable.',
         'Many comparisons are exploratory; synthetic results do not prove generalization.'])
+    add('theLook: a sparse synthetic stress test',[
+        thelook_interpretation(studies[1]).split('\n\n')[0],
+        'Historical-catalog overlap is substantial; product frequencies and repeat purchases are extremely sparse.',
+        'Hindsight popularity/greedy are diagnostics; stable categories define a separate task.'])
     add('Manager workflow and conclusion',[
         'Select dataset, market, campaign and slots; inspect recommendation and evidence.',
         'Compare global/local/hybrid; export the exact displayed products.',
@@ -424,6 +472,7 @@ def main():
         appendix(study,output)
     figures(studies)
     decisions,period=combined(studies)
+    write_audit_report(studies,md)
     slides(studies,decisions,period)
     cross_dataset(studies)
     json_write(ROOT/'report/revision_materials.json',{'generated_at':now(),

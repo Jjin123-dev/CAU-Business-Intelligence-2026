@@ -1,23 +1,23 @@
 {
   "dataset_id": "uci",
-  "generated_at": "2026-12-07T10:55:14.878208+00:00",
+  "generated_at": "2026-12-07T12:16:49.518643+00:00",
   "python": "3.12.10",
   "platform": "Windows",
   "tests": {
-    "tests": 168,
+    "tests": 180,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "seconds": 53.537
+    "seconds": 64.854
   },
-  "test_report_sha256": "1a6a47b121b790c90c43f250531db99eacfd65c96c72917c4b2cf36690a565da",
+  "test_report_sha256": "13b5f7f70d146dcca0b38694e5e8308af339f4fd76bac6b62f43f7ba45ef469e",
   "quality_checks": [
     {
       "check": "tests",
       "command": "python -m pytest -q --junitxml=results/private/final-tests.xml --basetemp=results/private/final-pytest",
       "exit_code": 0,
-      "runtime_seconds": 54.80762969999341,
-      "completed_at": "2026-12-07T10:55:01.302335+00:00",
+      "runtime_seconds": 66.06906369997887,
+      "completed_at": "2026-12-07T12:16:43.599766+00:00",
       "warning_count": 14,
       "warning_categories": [
         "PyparsingDeprecationWarning"
@@ -27,22 +27,22 @@
       "check": "lint",
       "command": "python -m ruff check src scripts dashboard tests",
       "exit_code": 0,
-      "runtime_seconds": 0.12818320002406836,
-      "completed_at": "2026-12-07T10:55:01.431244+00:00"
+      "runtime_seconds": 0.14529399998718873,
+      "completed_at": "2026-12-07T12:16:43.745304+00:00"
     },
     {
       "check": "compile",
       "command": "python -m compileall -q src scripts dashboard",
       "exit_code": 0,
-      "runtime_seconds": 0.1331223999732174,
-      "completed_at": "2026-12-07T10:55:01.564438+00:00"
+      "runtime_seconds": 0.14658880000934005,
+      "completed_at": "2026-12-07T12:16:43.891264+00:00"
     },
     {
       "check": "dependencies",
       "command": "python -m pip check",
       "exit_code": 0,
-      "runtime_seconds": 5.4148452000226825,
-      "completed_at": "2026-12-07T10:55:06.979206+00:00"
+      "runtime_seconds": 0.8964642999926582,
+      "completed_at": "2026-12-07T12:16:44.788225+00:00"
     }
   ],
   "real_data_phases": {
@@ -282,7 +282,7 @@
   ],
   "full_grid_verified_against_canonical_history": true,
   "manual_verification": {
-    "verified_at": "2026-12-07T10:53:30.209913+00:00",
+    "verified_at": "2026-12-07T12:14:52.093434+00:00",
     "dataset_id": "uci",
     "origin_id": "UCI-1",
     "country": "France",
@@ -309,6 +309,54 @@
     "micro_and_macro_recomputed": true,
     "evaluation_sha256": "a00713dd41350a95c6227ea30f564353ddc42551bd7026773948363fb83e50bf",
     "recommendations_sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78"
+  },
+  "final_evaluation_audit": {
+    "dataset_id": "uci",
+    "completed_at": "2026-12-07T11:57:28.072179+00:00",
+    "status": "passed",
+    "command": "python -m scripts.audit_evaluation --dataset uci",
+    "runtime_seconds": 87.0350167999859,
+    "metric_rows_checked": 23040,
+    "assortment_coverage_rows_checked": 351,
+    "association_rules_checked": 150,
+    "all_metric_values_match": true,
+    "catalogs_and_denominators_match": true,
+    "oracle_and_regret_match": true,
+    "budget_availability_matches": true,
+    "bootstrap_sensitivity_executed": true,
+    "canonical_sha256": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa",
+    "implementation_sha256": "de2e7a4d0983d788838f26279a3b3ef5249ef62a6206a5302508c3f45a553628",
+    "input_sha256": {
+      "protocol.json": "f33dbba437b00f682bb6ebdbca352663b9b33bbd62d587dff49567823aa4d2d1",
+      "recommendations.parquet": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
+      "revision_recommendations.parquet": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
+      "revision_evaluation.parquet": "a00713dd41350a95c6227ea30f564353ddc42551bd7026773948363fb83e50bf",
+      "revision_summary.parquet": "b8eec8655151e8f66e8856d6ee55af6030cb7da92c8ec4cca2693e7ceb757c3e",
+      "revision_uncertainty.parquet": "0da31c41e2576a9fa393ab9373f871452fdc8d699d215a354abe136f4c59890b",
+      "budget_availability.parquet": "f3c1ee6adbf9e43e87d63f5e27eb4c5b4cbdff9975d0730dc5a100676f13f31e",
+      "policy_decisions.parquet": "a863baa3bbe4f8ce691f43d95ad9402a1ab7eab44ff1d982bc22bcc92ae1b35b",
+      "policy_regret.parquet": "72e880c29c6dbaf3c2d5851335951258b5f7a2dae183508600ffed560dd04d11"
+    },
+    "private_records_sha256": "c7d3192cce0a83f6429baf348d80bb6819d85ca5ab108b675e3cace302118bb1",
+    "ranking_changes": false,
+    "test_tuning": false
+  },
+  "secondary_task_audit": {
+    "dataset_id": "uci",
+    "command": "python -m scripts.audit_secondary_tasks --dataset uci",
+    "completed_at": "2026-12-07T12:06:27.246806+00:00",
+    "runtime_seconds": 89.05765499995323,
+    "status": "passed",
+    "personalized_aggregate_rows_checked": 108,
+    "separate_task_denominators_verified": true,
+    "implementation_sha256": "556455c84127df287e749dd2adaf112643cee76ff3398d3677905b9895ee45f0",
+    "canonical_sha256": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa",
+    "personalized_evaluation_sha256": "001baae855e61aab8000a6c67fd81a3b39327ca7902b2c9b8d8186bf5b5ecedf",
+    "fitted_model_sources": {
+      "src/recommendations/models.py": "7190f753442ca63ddec6737e45a7886df8b15070237db8988aa80e7455c13392",
+      "src/analytics/demand.py": "14f4e9ca30282ad5f851ab008eda782d419678c770809bae88305de974c3048c",
+      "src/common.py": "4864dcbaa3f5f20c76ff8a07d17d031c3cb1c194286f4f38665592ce22743c9b"
+    }
   },
   "frozen_base_commit": "5bdbe245ed5cac2aa52a784b21f919bf0375f744",
   "code_updates": [

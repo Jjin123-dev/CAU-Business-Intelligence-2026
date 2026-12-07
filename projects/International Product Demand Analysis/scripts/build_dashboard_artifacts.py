@@ -143,6 +143,8 @@ def main():
         # Example recommendations do not need a person's historical basket.
         frame.drop(columns=['profile_products','customer_id','order_id'],errors='ignore').to_parquet(examples,index=False)
     compact_associations(directory)
+    from scripts.complete_contexts import publish_assortment_coverage
+    publish_assortment_coverage(directory)
     publish_history_gains(directory)
     origins_path=directory/'origins.json'
     origin_rows=json.loads(origins_path.read_text(encoding='utf-8')) if origins_path.exists() else None

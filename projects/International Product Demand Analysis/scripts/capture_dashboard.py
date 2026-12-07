@@ -84,12 +84,23 @@ async def captures(args, browser):
             url = f'{args.url.rstrip("/")}/?{query}'
             await cdp('Page.navigate', {'url': url})
             start = time.monotonic()
+            stable = 0
             while time.monotonic() - start < 90:
-                expression = 'Array.from(document.querySelectorAll("h2")).some(node => node.innerText.trim() === ' + json.dumps(module) + ')'
+                expression = '''(() => {
+                    const heading = Array.from(document.querySelectorAll('h2')).some(node => node.innerText.trim() === ''' + json.dumps(module) + ''');
+                    const busy = Array.from(document.querySelectorAll('[data-testid="stStatusWidget"]')).some(node => /running|rerunning/i.test(node.innerText));
+                    const table = document.querySelector('[data-testid="stDataFrame"]');
+                    const placeholder = document.querySelector('[data-testid="stSkeleton"]');
+                    const plotReady = ''' + ('!!document.querySelector(".js-plotly-plot .main-svg")' if module == 'Strategy evaluation' else 'true') + ''';
+                    return heading && !busy && !!table && !placeholder && plotReady;
+                })()'''
                 result = await cdp('Runtime.evaluate', {'expression': expression, 'returnByValue': True})
                 if result.get('result', {}).get('value'):
-                    await asyncio.sleep(3)
-                    break
+                    stable += 1
+                    if stable >= 4:
+                        break
+                else:
+                    stable = 0
                 await asyncio.sleep(0.5)
             else:
                 raise RuntimeError(f'The dashboard did not finish loading {module}.')

@@ -17,7 +17,7 @@ METHOD_LABELS = {
     'policy': 'Original stability policy', 'adaptive': 'Original stability policy',
     'policy_shrinkage':'Evidence-aware policy', 'policy_mean':'Shrunk mean policy (sensitivity)',
     'similarity_product':'Related-market purchasing', 'similarity_category':'Related-market categories',
-    'global_no_uk':'Global popularity without UK history', 'oracle_hindsight':'Hindsight upper bound (unattainable)',
+    'global_no_uk':'Global popularity without UK history', 'oracle_hindsight':'Global/local/hybrid hindsight bound',
     'greedy_global': 'Global greedy coverage', 'greedy_local': 'Local greedy coverage',
     'global_greedy': 'Global greedy coverage', 'local_greedy': 'Local greedy coverage',
     'transfer': 'Cross-market transfer', 'cross_market': 'Cross-market transfer',
@@ -508,21 +508,31 @@ def evaluation(data, origin, country, manifest):
     if not revised.empty:
         st.subheader('Compare policies and market weighting')
         a,b=st.columns(2)
-        scope=a.selectbox('Market population',sorted(revised.scope.unique()),key='revision_scope')
+        scopes=sorted(revised.scope.unique())
+        scope=a.selectbox('Market population',scopes,index=scopes.index('all') if 'all' in scopes else 0,key='revision_scope')
         aggregation=b.selectbox('Weighting',['macro','micro'],format_func=lambda x:'Equal weight per market' if x=='macro' else 'Weight by observed orders',key='revision_weighting')
         summary=subset(revised,scope=scope,aggregation=aggregation,k=k,metric='hit_rate')
         chart(summary.assign(strategy=summary.method.map(label)),'bar','strategy','value',labels={'value':'Held-out basket hit rate','strategy':'Strategy'})
         table(summary)
-        st.caption('Hindsight upper bound selects the best strategy using test outcomes and cannot be deployed. All operational strategies use the same unresampled target baskets within each population.')
+        st.caption('The global/local/hybrid hindsight bound selects among those three methods using test outcomes and cannot be deployed. Greedy and continuous similarity can exceed this family-specific bound. All operational strategies share target baskets within each population.')
+        if aggregation == 'macro':
+            st.caption('Each market is pooled across periods before equal weighting. Bounds are unavailable when market cluster support is insufficient; a defined point estimate does not imply precise evidence.')
         with st.expander('Policy decisions, uncertainty and availability'):
             table(subset(data.table('policy_decisions'),origin_id=origin,country=country))
-            table(subset(data.table('revision_uncertainty'),scope=scope,aggregation=aggregation))
-            table(subset(data.table('strategy_availability'),origin_id=origin,country=country))
+            table(subset(data.table('revision_uncertainty'),scope=scope,aggregation=aggregation,k=k))
             table(subset(data.table('budget_availability'),origin_id=origin,country=country,k=k))
             table(subset(data.table('availability_coverage'),k=k))
             table(subset(data.table('policy_regret'),origin_id=origin,country=country,k=k))
             table(subset(data.table('cold_start'),origin_id=origin,country=country,k=k))
             st.caption('Intervals are pointwise exploratory paired customer-cluster intervals, not simultaneous proof across the many comparisons. Cold-start sensitivity hides all target-market history.')
+            st.caption('Revised policies choose among global, local and hybrid at K=10 and reuse that choice at K=5 and K=20. A [0, 0] paired interval describes identical observed hit outcomes, not proven future equivalence.')
+        diagnostics=data.table('audit_catalog_diagnostics')
+        if manifest['dataset_id']=='thelook' and not diagnostics.empty:
+            with st.expander('Why are product-level hit rates so low?'):
+                current=subset(diagnostics,origin_id=origin,country='ALL',k=k)
+                table(current[['diagnostic','test_orders','covered_orders','hit_rate','historical_catalog_size',
+                    'historical_catalog_ceiling','uniform_random_expected_hit']])
+                st.caption('Uniform random is an analytical expected hit rate for the historical catalog. Hindsight popularity/greedy use test outcomes as retrospective diagnostics; greedy is a heuristic, not an exact optimum. Category coverage is a separate task. TheLook is a synthetic stress test, not independent commercial validation.')
     frame = data.table('evaluation')
     if frame.empty:
         st.info('Chronological evaluation artifacts are unavailable.')

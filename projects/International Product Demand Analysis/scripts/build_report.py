@@ -304,9 +304,9 @@ def table(name):
             'Chronological evaluation and merchandising decisions',
             'When does localization improve representation of later purchases, and what did validation select?',
             ["evaluation = table('evaluation')\nprimary = evaluation[(evaluation.experiment_id == 'primary') & (evaluation.partition == 'test') & (evaluation.k == 10) & (evaluation.metric == 'hit_rate')]\ndisplay(aggregate_evaluation(primary))",
-             "selection = table('selection')\ndisplay(selection)\ndisplay(table('revision_summary'))\ndisplay(table('policy_decisions'))\ndisplay(table('strategy_availability'))",
+             "selection = table('selection')\ndisplay(selection)\ndisplay(table('revision_summary'))\ndisplay(table('policy_decisions'))\ndisplay(table('budget_availability'))\ndisplay(table('audit_policy_contexts'))\ndisplay(table('audit_bootstrap_sensitivity'))",
              "uncertainty = table('uncertainty')\ndisplay(uncertainty)",
-             "display(table('personalized_evaluation'))\ndisplay(table('association_evaluation'))",
+             "display(table('personalized_evaluation'))\ndisplay(table('association_evaluation'))\ndisplay(table('audit_gain_concentration'))\ndisplay(table('audit_catalog_diagnostics'))\ndisplay(table('audit_category_diagnostics'))",
              "robustness = table('robustness')\ncomparison = robustness[(robustness.k == 10) & (robustness.metric == 'hit_rate') & (robustness.cohort_id == 'operational')]\ndisplay(aggregate_evaluation(comparison))\ndisplay(table('volume_sensitivity'))",
              "gains = table('history_gain_summary')\nlatest = sorted(gains.origin_id.unique())[-1]\nmarket = table('market_profiles').sort_values('orders', ascending=False).country.iloc[0]\nchosen = gains[(gains.origin_id == latest) & (gains.country == market) & (gains.k == 10) & (gains.metric == 'hit_rate') & gains.method.isin(['local', 'hybrid', 'policy'])]\ndisplay(chosen)\nmeans = chosen.pivot(index='n', columns='method', values='mean_gain_pp')\nerrors = chosen.pivot(index='n', columns='method', values='std_gain_pp').fillna(0)\nmeans.plot(yerr=errors, marker='o', figsize=(10, 5), title=f'{latest}: simulated information constraints in {market}')\nplt.axhline(0, color='black', linewidth=.8)\nplt.xlabel('Retained complete local orders')\nplt.ylabel('Gain over paired global baseline (percentage points)')\nplt.show()"],
             f"Local rankings improve over global in {insights['positive_local_pairs']} of {insights['defined_local_pairs']} defined operational country-origin pairs and underperform in {insights['negative_local_pairs']}. Common-cohort tables distinguish direct method evidence from fallbacks. Validation selected {insights['policy_frequencies']}; test results do not change those choices. Personalized and complementary-product tasks retain their own denominators.")}
@@ -327,7 +327,7 @@ def table(name):
                            resources={'metadata': {'path': str(destination)}}).execute()
             # Observations are appended only after all contributing cells execute successfully.
             nb.cells.append(nbformat.v4.new_markdown_cell('## Interpretation\n\n' + observation))
-        nbformat.write(nb, destination / f'{name}.ipynb')
+        (destination / f'{name}.ipynb').write_text(nbformat.writes(nb),encoding='utf-8',newline='\n')
 
 
 def write_demo(directory, tables, insights, output):

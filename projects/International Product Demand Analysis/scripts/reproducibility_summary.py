@@ -45,6 +45,13 @@ def study_receipt(dataset,tests,test_path,checks):
     revised=json.loads((folder/'revision_verification.json').read_text(encoding='utf-8'))
     if revised['status']!='passed':
         raise ValueError('Independent revised metric checks did not pass')
+    from scripts.audit_reporting import check_audit_dependencies
+    audit=check_audit_dependencies({'directory':folder})
+    secondary=json.loads((folder/'secondary_task_audit.json').read_text(encoding='utf-8'))
+    if (secondary.get('status')!='passed' or secondary['implementation_sha256']!=checksum(ROOT/'scripts/audit_secondary_tasks.py')
+        or secondary['canonical_sha256']!=protocol['source_checksum']
+        or secondary['personalized_evaluation_sha256']!=checksum(folder/'personalized_evaluation.parquet')):
+        raise ValueError('Secondary-task audit is missing or stale')
     evaluation=pd.read_parquet(folder/'evaluation.parquet')
     primary=evaluation[(evaluation.experiment_id=='primary')&(evaluation.partition=='test')]
     if set(primary.origin_id)!=set(o['origin_id'] for o in protocol['origins']):
@@ -58,6 +65,7 @@ def study_receipt(dataset,tests,test_path,checks):
         'local_history_completed_cells':len(expected),'local_history_infeasible_cells':len(impossible),
         'configured_seeds':settings()['robustness']['local_seeds'],'full_grid_verified_against_canonical_history':True,
         'manual_verification':verification,'revision_verification':revised,
+        'final_evaluation_audit':audit,'secondary_task_audit':secondary,
         'frozen_base_commit':protocol['base_commit'],'code_updates':protocol.get('code_updates',[])}
     json_write(folder/'reproducibility.json',result)
     return result
@@ -86,6 +94,9 @@ def main():
     for result in results:
         for row in result['real_data_phases'].values():
             lines.append(f"| {result['dataset_id']} | `{row['command']}` | {row['exit_code']} | {row['runtime_seconds']:.2f} |")
+        for name in ['final_evaluation_audit','secondary_task_audit']:
+            row=result[name]
+            lines.append(f"| {result['dataset_id']} | `{row['command']}` | passed | {row['runtime_seconds']:.2f} |")
     for check in checks:
         if check.get('warning_count',0):
             lines.extend(['',f"Test warnings: {check['warning_count']}; categories: {', '.join(check['warning_categories'])}. Full diagnostic logs remain project-local under `results/private/`."])
@@ -98,6 +109,12 @@ def main():
             f"Original policy check: {result['manual_verification']['manual_hit_numerator']} / {result['manual_verification']['manual_order_denominator']} baskets. "
             'Micro/macro totals, exported scores and representative hybrid replay also agree.',
             '',f"Canonical SHA-256: `{result['source_checksum']}`.",''])
+        audit=result['final_evaluation_audit']
+        secondary=result['secondary_task_audit']
+        lines.extend([f"Final independent audit: {audit['metric_rows_checked']:,} primary metric rows, all individual saved hit/recall values and customer-cluster identities, "
+            f"{audit['assortment_coverage_rows_checked']} assortment-coverage rows, {audit['association_rules_checked']} sampled historical rules and "
+            f"{secondary['personalized_aggregate_rows_checked']} personalized aggregate rows agree. K=5/10/20 availability and global/local/hybrid regret are verified. "
+            "The 5,000-replicate and seed-43 checks reuse fixed outcomes; no model is tuned on test diagnostics.",''])
     lines.extend(['## Interpretation and provenance','',
         'Both datasets were acquired, prepared, analyzed and evaluated independently. TheLook uses the supplied local Kaggle archive without authentication or billing. Its archive/CSV checksums, schemas and relationship audits are retained. Synthetic findings do not establish independent commercial replication.',
         '', 'The revised UCI study was motivated by known earlier results. Original and effective analytical hashes remain in each frozen protocol. Output-equivalent performance corrections and stopped attempts are disclosed; weights, seeds, policy settings and targets were not chosen from test outcomes.',

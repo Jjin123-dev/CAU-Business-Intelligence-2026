@@ -4,7 +4,7 @@
   "config_id": "a4bd2d23663bbbf1bfa0b07ce613a739c524cbfe0de1cf381ee6cfdf8fd68c54",
   "source_checksum": "bc6bae13cb35ba41099a66b3df04221f518d87a490f4d7c9cae11d98bac9beaa",
   "fixture": false,
-  "generated_at": "2026-12-07T10:55:33.402589+00:00",
+  "generated_at": "2026-12-07T12:17:08.428930+00:00",
   "pipeline_version": 2,
   "pipeline_fingerprint": "5097423e0691a29254948c2d18eca4ce7a3192f5de91e1f3fa62886d433d9d7d",
   "origins": [
@@ -252,8 +252,8 @@
     },
     "assortment_coverage": {
       "path": "assortment_coverage.parquet",
-      "sha256": "2e2f75677aeda4ea3984d4e65e3696d5f0e720182f0794427693d68902d78f0f",
-      "bytes": 10983,
+      "sha256": "089e251a15687da32d4aadb54930f04a935869db00d5105a0036bd2d188a53b2",
+      "bytes": 11018,
       "rows": 351,
       "columns": [
         "method",
@@ -286,6 +286,38 @@
         "experiment_id": "object"
       }
     },
+    "assortment_coverage_corrections": {
+      "path": "assortment_coverage_corrections.parquet",
+      "sha256": "db26c539acc3e160dea6dcd154b4f9f843dbfbb49b51da9d54660f30dd1b0c6d",
+      "bytes": 7872,
+      "rows": 39,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "cohort_id",
+        "method",
+        "k",
+        "recommended_products",
+        "product_coverage",
+        "markets",
+        "previous_recommended_products",
+        "previous_product_coverage",
+        "previous_markets"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "cohort_id": "object",
+        "method": "object",
+        "k": "int64",
+        "recommended_products": "int64",
+        "product_coverage": "float64",
+        "markets": "int64",
+        "previous_recommended_products": "int64",
+        "previous_product_coverage": "float64",
+        "previous_markets": "int64"
+      }
+    },
     "assortment_diversity": {
       "path": "assortment_diversity.parquet",
       "sha256": "c312c984daae66a837a62e2a0a13a35c75c8f0f4b8578fc3b030c60efe1f4fcc",
@@ -314,6 +346,274 @@
         "category_entropy": "float64",
         "category_hhi": "float64",
         "interpretation": "object"
+      }
+    },
+    "audit_association_checks": {
+      "path": "audit_association_checks.parquet",
+      "sha256": "157e4fa1ff71857b92e8245bd16f414be0c2f47bdcc28c85e1e2fd21ca23c127",
+      "bytes": 3531,
+      "rows": 0,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "support",
+        "confidence",
+        "lift",
+        "copurchase_count"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "support": "object",
+        "confidence": "object",
+        "lift": "object",
+        "copurchase_count": "object"
+      }
+    },
+    "audit_bootstrap_sensitivity": {
+      "path": "audit_bootstrap_sensitivity.parquet",
+      "sha256": "d557dc1acc266ea9267508cf82623917e84057e2ce39ae5ba9fdf33fcf343be8",
+      "bytes": 8983,
+      "rows": 28,
+      "columns": [
+        "dataset_id",
+        "method",
+        "comparator",
+        "aggregation",
+        "scope",
+        "k",
+        "difference",
+        "lower",
+        "upper",
+        "valid_replicates",
+        "clusters",
+        "minimum_market_clusters",
+        "replicates",
+        "seed"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "method": "object",
+        "comparator": "object",
+        "aggregation": "object",
+        "scope": "object",
+        "k": "int64",
+        "difference": "float64",
+        "lower": "float64",
+        "upper": "float64",
+        "valid_replicates": "int64",
+        "clusters": "int64",
+        "minimum_market_clusters": "int64",
+        "replicates": "int64",
+        "seed": "int64"
+      }
+    },
+    "audit_catalog_diagnostics": {
+      "path": "audit_catalog_diagnostics.parquet",
+      "sha256": "5524ba7c2ded4ce6c503a76071d0a91c85df99c02dd709283cadb1b0e1ab9a81",
+      "bytes": 19335,
+      "rows": 240,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "k",
+        "diagnostic",
+        "test_orders",
+        "covered_orders",
+        "hit_rate",
+        "historical_catalog_size",
+        "test_catalog_size",
+        "warm_product_order_share",
+        "historical_catalog_ceiling",
+        "uniform_random_expected_hit",
+        "mean_distinct_basket",
+        "historical_singleton_product_share",
+        "historical_top10_product_order_share",
+        "historical_max_product_orders",
+        "repeat_customer_product_order_share",
+        "interpretation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "k": "int64",
+        "diagnostic": "object",
+        "test_orders": "int64",
+        "covered_orders": "int64",
+        "hit_rate": "float64",
+        "historical_catalog_size": "int64",
+        "test_catalog_size": "int64",
+        "warm_product_order_share": "float64",
+        "historical_catalog_ceiling": "float64",
+        "uniform_random_expected_hit": "float64",
+        "mean_distinct_basket": "float64",
+        "historical_singleton_product_share": "float64",
+        "historical_top10_product_order_share": "float64",
+        "historical_max_product_orders": "int64",
+        "repeat_customer_product_order_share": "float64",
+        "interpretation": "object"
+      }
+    },
+    "audit_category_diagnostics": {
+      "path": "audit_category_diagnostics.parquet",
+      "sha256": "5dc6cb7f5f9756609b791e5afa520767ed44d1a9b55f865145f85453f50516f5",
+      "bytes": 7587,
+      "rows": 40,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "history_categories",
+        "test_categories",
+        "category_total_variation",
+        "historical_top3_category_hit",
+        "test_orders",
+        "interpretation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "history_categories": "int64",
+        "test_categories": "int64",
+        "category_total_variation": "float64",
+        "historical_top3_category_hit": "float64",
+        "test_orders": "int64",
+        "interpretation": "object"
+      }
+    },
+    "audit_gain_concentration": {
+      "path": "audit_gain_concentration.parquet",
+      "sha256": "0fbc8a0d99727f44c274a70af75ced7048f3483809e193dde7309dbccac0a2f3",
+      "bytes": 13008,
+      "rows": 120,
+      "columns": [
+        "dataset_id",
+        "country",
+        "method",
+        "k",
+        "test_orders",
+        "clusters",
+        "identified_customers",
+        "global_covered_orders",
+        "covered_orders",
+        "net_additional_covered_orders",
+        "gain_pp",
+        "top_customer_order_share",
+        "top3_customer_order_share",
+        "top_customer_net_gain",
+        "top3_customer_net_gain",
+        "gain_without_top_gain_customer_pp",
+        "interpretation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "test_orders": "int64",
+        "clusters": "int64",
+        "identified_customers": "int64",
+        "global_covered_orders": "int64",
+        "covered_orders": "int64",
+        "net_additional_covered_orders": "int64",
+        "gain_pp": "float64",
+        "top_customer_order_share": "float64",
+        "top3_customer_order_share": "float64",
+        "top_customer_net_gain": "int64",
+        "top3_customer_net_gain": "int64",
+        "gain_without_top_gain_customer_pp": "float64",
+        "interpretation": "object"
+      }
+    },
+    "audit_market_support": {
+      "path": "audit_market_support.parquet",
+      "sha256": "bf20652bf827df65bad624358e9c9d0c8d57231f7a3f7a6cce7534cb204961e6",
+      "bytes": 9575,
+      "rows": 37,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "historical_orders",
+        "test_orders",
+        "test_customers",
+        "anonymous_orders",
+        "historical_products",
+        "test_products",
+        "historically_coverable_orders",
+        "entirely_unseen_orders",
+        "mean_distinct_basket"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "historical_orders": "int64",
+        "test_orders": "int64",
+        "test_customers": "int64",
+        "anonymous_orders": "int64",
+        "historical_products": "int64",
+        "test_products": "int64",
+        "historically_coverable_orders": "int64",
+        "entirely_unseen_orders": "int64",
+        "mean_distinct_basket": "float64"
+      }
+    },
+    "audit_metric_checks": {
+      "path": "audit_metric_checks.parquet",
+      "sha256": "4760315788dfdc6927ec30b5c645712f87610bc64fa500e6427a190ce2698c98",
+      "bytes": 13053,
+      "rows": 7020,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "k",
+        "metric",
+        "numerator",
+        "denominator",
+        "value",
+        "stored_value",
+        "absolute_error"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "metric": "object",
+        "numerator": "float64",
+        "denominator": "float64",
+        "value": "float64",
+        "stored_value": "float64",
+        "absolute_error": "float64"
+      }
+    },
+    "audit_policy_contexts": {
+      "path": "audit_policy_contexts.parquet",
+      "sha256": "c9357dabe0b6915195dc5e4064c43d2900d99bd69c82dc73be90b3a95a403099",
+      "bytes": 3341,
+      "rows": 4,
+      "columns": [
+        "dataset_id",
+        "policy",
+        "selected_method",
+        "has_test_orders",
+        "contexts"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "policy": "object",
+        "selected_method": "object",
+        "has_test_orders": "bool",
+        "contexts": "int64"
       }
     },
     "availability_coverage": {
@@ -672,6 +972,11 @@
         "actual_k": "int64"
       }
     },
+    "evaluation_audit": {
+      "path": "evaluation_audit.json",
+      "sha256": "5abf8955c5fa09b15c85a3412f104b1ce3252fc68681b78479cb70f8993d9280",
+      "bytes": 1777
+    },
     "execution_analysis": {
       "path": "execution_analysis.json",
       "sha256": "65dc1943114a80661aaaace5c09196c2ceb43864e45591276a423c8b7ea5e1a6",
@@ -724,8 +1029,8 @@
     },
     "execution_snapshot-audit": {
       "path": "execution_snapshot-audit.json",
-      "sha256": "78203d79887aa94c46cdfb4efb054df00f483f496c1580dc255a524127b68dc9",
-      "bytes": 199
+      "sha256": "dccf4899b6937a8ffe5a6f3ecd1a9de6a622fc5503618f05c50604057e35e807",
+      "bytes": 198
     },
     "execution_test": {
       "path": "execution_test.json",
@@ -1757,8 +2062,8 @@
     },
     "reproducibility": {
       "path": "reproducibility.json",
-      "sha256": "49e550b02b7adf5a2c6991d4968e9513c9e7976f7aa6bbcbfbd42bd6fd4735ef",
-      "bytes": 15080
+      "sha256": "6b33f312dd2f137eb80ded344a406ddac938dd2c2871fe044609e52f54c1f7bb",
+      "bytes": 18129
     },
     "revision_evaluation": {
       "path": "revision_evaluation.parquet",
@@ -2076,6 +2381,11 @@
       "path": "rule_publication.json",
       "sha256": "1755ecfb998d6066f3fed207746e8878f7b8e21fd7bad8f7258878ee57924784",
       "bytes": 556
+    },
+    "secondary_task_audit": {
+      "path": "secondary_task_audit.json",
+      "sha256": "c58fa9905111ea0de752e6e7fa181c7fb980b3617e0cfa7864ef82712a94387a",
+      "bytes": 1114
     },
     "selection": {
       "path": "selection.parquet",
@@ -2413,7 +2723,7 @@
     },
     "transaction_semantics": {
       "path": "transaction_semantics.json",
-      "sha256": "26f13a2befaef00618df020ccec21e0bd09583419e2d62d21d18faa1b1a9c1e7",
+      "sha256": "4ebde0f6b467e5f47ef3c13f30faaff368f2a111d1ad36b1293ac79fcf46c931",
       "bytes": 1743
     },
     "uncertainty": {
@@ -2502,7 +2812,7 @@
     },
     "verification": {
       "path": "verification.json",
-      "sha256": "3405b9dd24b22166abbe75bd858ec16aeae0c6bb1d8e6527962c960ff5fc973b",
+      "sha256": "2ec60bc9955d1054fe76d0fd22d2029e6e4f495b8f9c69da9f370fdd3bb0cdaa",
       "bytes": 659
     }
   }

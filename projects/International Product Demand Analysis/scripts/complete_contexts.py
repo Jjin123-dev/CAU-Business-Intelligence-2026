@@ -10,6 +10,42 @@ from src.evaluation.metrics import aggregate_evaluation
 from src.evaluation.split import partition
 
 
+def refresh_assortment_coverage(coverage, rankings, evaluation):
+    """Recalculate catalog unions after completing zero-target market rankings.
+
+    Market membership comes from the matching primary comparison cohort. A newly
+    added market can change assortment breadth even though it has no test orders.
+    """
+    result=coverage.copy()
+    for index,row in result.iterrows():
+        members=set(evaluation.loc[(evaluation.origin_id==row.origin_id)&
+            evaluation.experiment_id.eq('primary')&evaluation.cohort_id.eq(row.cohort_id),'country'])
+        selected=rankings[(rankings.origin_id==row.origin_id)&(rankings.method==row.method)&
+            rankings.country.isin(members)&rankings['rank'].le(row.k)]
+        count=selected.product_id.nunique()
+        result.loc[index,'recommended_products']=count
+        result.loc[index,'product_coverage']=count/row.catalog_size if row.catalog_size else float('nan')
+        result.loc[index,'markets']=selected.country.nunique()
+    return result
+
+
+def publish_assortment_coverage(folder):
+    path=folder/'assortment_coverage.parquet'
+    if not path.exists():
+        return
+    previous=pd.read_parquet(path)
+    current=refresh_assortment_coverage(previous,pd.read_parquet(folder/'recommendations.parquet'),
+                                       pd.read_parquet(folder/'evaluation.parquet'))
+    fields=['recommended_products','product_coverage','markets']
+    changed=previous[fields].ne(current[fields]).any(axis=1)
+    if changed.any():
+        correction=current.loc[changed,['dataset_id','origin_id','cohort_id','method','k',*fields]].copy()
+        for field in fields:
+            correction['previous_'+field]=previous.loc[changed,field]
+        save_table(folder/'assortment_coverage_corrections.parquet',correction)
+        save_table(path,current)
+
+
 def complete(dataset):
     protocol=check_frozen(dataset)
     folder=ROOT/'results'/dataset
@@ -106,6 +142,7 @@ def complete(dataset):
                     reasons=ranking.fallback_reason.dropna()
                     availability.loc[index,'reason']=str(reasons.iloc[0]) if len(reasons) else ''
                 save_table(availability_path,availability)
+    publish_assortment_coverage(folder)
     json_write(folder/'context_completion.json',{'dataset_id':dataset,'completed_at':now(),
         'added_contexts':list(contexts.values()),'nonempty_target_denominators_changed':False,
         'definition':'Real historical global rankings for validation-only markets; zero future targets remain undefined, not zero performance.'})

@@ -38,6 +38,17 @@ def test_unsupported_budget_has_explicit_label():
     assert not any('Retrospective evaluation' in warning.value for warning in app.warning)
 
 
+def test_revision_uncertainty_follows_requested_budget():
+    app=real_app()
+    app.sidebar.radio(key='module').set_value('Strategy evaluation').run()
+    assert app.selectbox(key='revision_scope').value=='all'
+    app.selectbox(key='evaluation_k').set_value(20).run()
+    assert not app.exception and not app.error
+    tables=[frame.value for frame in app.dataframe if 'cluster_robust_se' in frame.value.columns]
+    assert len(tables)==1
+    assert not tables[0].empty and tables[0].k.eq(20).all()
+
+
 def test_origin_and_market_filters():
     app = real_app()
     options = app.sidebar.selectbox(key='origin').options
