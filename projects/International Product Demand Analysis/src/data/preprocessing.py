@@ -52,8 +52,10 @@ def clean_uci(raw: pd.DataFrame, *, deduplicate=True) -> tuple[pd.DataFrame, dic
     if '_source_sheet' in raw:
         quality['duplicates_by_sheet'] = raw.loc[duplicate, '_source_sheet'].value_counts().to_dict()
         within_sheet = raw.duplicated(['_source_sheet'] + UCI_COLUMNS, keep='first')
-        quality['within_sheet_duplicate_lines_removed'] = int(within_sheet.sum())
-        quality['cross_sheet_duplicate_lines_removed'] = int((duplicate & ~within_sheet).sum())
+        quality['within_sheet_duplicate_lines_detected'] = int(within_sheet.sum())
+        quality['cross_sheet_duplicate_lines_detected'] = int((duplicate & ~within_sheet).sum())
+        quality['within_sheet_duplicate_lines_removed'] = int(within_sheet.sum()) if deduplicate else 0
+        quality['cross_sheet_duplicate_lines_removed'] = int((duplicate & ~within_sheet).sum()) if deduplicate else 0
     source = source.loc[~duplicate].copy() if deduplicate else source.copy()
     source['Invoice'] = identifier(source.Invoice).str.upper()
     source['StockCode'] = identifier(source.StockCode).str.upper()

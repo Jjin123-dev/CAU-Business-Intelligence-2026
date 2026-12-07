@@ -198,3 +198,61 @@ def test_hindsight_oracle_uses_same_market_period_budget():
     rows=pd.DataFrame([{'origin_id':'F','country':'X','k':10,'metric':'hit_rate','method':m,'value':v}
                        for m,v in [('global',.1),('local',.2),('hybrid',.15)]])
     assert oracle_methods(rows).method.tolist()==['local']
+
+
+def test_displayed_aggregates_hide_profiles_and_small_communities(monkeypatch):
+    from dashboard import views
+    displayed=[]
+    monkeypatch.setattr(views.st,'dataframe',lambda frame,**kwargs:displayed.append(frame))
+    frame=pd.DataFrame({'community':[0,1],'orders':[4,10],'customer_id':['secret','secret'],
+                        'order_id':['invoice','invoice'],'profile_products':['private','private']})
+    views.table(frame)
+    assert displayed[0].community.tolist()==[1]
+    assert not set(displayed[0]) & {'customer_id','order_id','profile_products'}
+
+
+def test_personalized_order_cache_preserves_novel_exclusions_and_prefixes():
+    frame=transactions([['A','B'],['A','C'],['B','D']]*30,
+        customers=['one','two','three']*30)
+    model=MarketModel(frame,'2020-02-01',fit_community=False)
+    for method in ['global','local','collaborative']:
+        for novel in [False,True]:
+            first,_=model.personalized('one',3,novel,method)
+            second,_=model.personalized('one',1,novel,method)
+            assert second==first[:1]
+            if novel:
+                assert not set(first)&{'A','B'}
+            assert len(set(first))==len(first)
+
+
+def test_manifest_rejects_implementation_change(tmp_path,monkeypatch):
+    import src.artifacts as artifacts
+    from src.common import json_write
+    folder=tmp_path/'fixture'
+    folder.mkdir()
+    json_write(folder/'summary.json',{'is_fixture':True})
+    artifacts.build_manifest(folder,source_checksum='fixture-source',fixture=True,origins=[])
+    monkeypatch.setattr(artifacts,'pipeline_identity',lambda:'changed-analytical-implementation')
+    with pytest.raises(artifacts.ArtifactError,match='implementation changed'):
+        artifacts.load_manifest(folder,allow_fixture=True)
+
+
+def test_unseen_selection_does_not_copy_another_markets_validation_evidence():
+    import json
+    from src.common import settings
+    from src.evaluation.experiments import evaluate_market,validation_state
+    train=transactions([['A']]*60,countries=['X']*60)
+    validation=transactions([['A']]*60,countries=['X']*60,
+        dates=['2020-02-01']*30+['2020-03-01']*30)
+    model=MarketModel(train,'2020-02-01',fit_community=False)
+    origin={'origin_id':'FIXTURE-1','start':'2020-01-01','validation_start':'2020-02-01',
+            'test_start':'2020-04-01','end':'2020-06-01'}
+    state,_,_=validation_state(model,validation,origin,settings())
+    future=transactions([['A']],countries=['UNSEEN'],dates=['2020-04-02'])
+    results=evaluate_market(model,future,origin,state)
+    unseen=results['selection'].set_index('country').loc['UNSEEN']
+    assert unseen.validation_orders==0
+    assert np.isnan(json.loads(unseen.evidence)['global']['pooled'])
+    values=results['evaluation']
+    values=values[(values.country=='UNSEEN')&(values.metric=='hit_rate')&(values.cohort_id=='operational')]
+    assert values.denominator.eq(1).all()
