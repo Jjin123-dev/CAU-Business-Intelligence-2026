@@ -63,9 +63,19 @@ def scenario(data,origin,config,name,local_cell=None):
         train = restrict_history(train,country,n,seed)
         history = restrict_history(history,country,n,seed)
         extra = {'restricted_country':country,'n':n,'seed':seed}
-    train_model = fit(train,origin['validation_start'],origin['origin_id'],config,measure=measure,cache=False)
+    fit_community = True
+    if local_cell:
+        # Other markets only contribute global hybrid-validation scores here.
+        # Their behavioral choices are never evaluated in a single-market cell.
+        # A target ineligible before validation cannot use communities after refit.
+        local_orders=train[train.country==local_cell[0]].drop_duplicates('order_id')
+        b=config['behavioral']
+        fit_community=bool(len(local_orders)>=b['min_orders'] and
+            local_orders.customer_id.nunique()>=b['min_customers'] and
+            local_orders.customer_id.notna().sum()>=b['min_identified_orders'])
+    train_model = fit(train,origin['validation_start'],origin['origin_id'],config,measure=measure,cache=False,fit_community=fit_community)
     state,_,_ = validation_state(train_model,validation,origin,config,customer_weighted)
-    model = fit(history,origin['test_start'],origin['origin_id'],config,measure=measure,cache=False)
+    model = fit(history,origin['test_start'],origin['origin_id'],config,measure=measure,cache=False,fit_community=fit_community)
     result = evaluate_market(model,target,origin,state,name,
         countries=[local_cell[0]] if local_cell else None,customer_weighted=customer_weighted,details=False)
     e = result['evaluation']

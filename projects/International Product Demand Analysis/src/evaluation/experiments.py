@@ -28,7 +28,7 @@ def source_identity():
             for p in sorted((ROOT/folder).rglob('*')) if p.suffix in ('.py','.yaml')}
 
 
-def fit(history, cutoff, origin_id, config, catalog='all', measure='orders', cache=True):
+def fit(history, cutoff, origin_id, config, catalog='all', measure='orders', cache=True, fit_community=True):
     if cache:
         row_hash=hashlib.sha256(pd.util.hash_pandas_object(history,index=False).to_numpy().tobytes()).hexdigest()
         dataset=str(history.dataset_id.iloc[0]) if len(history) else 'empty'
@@ -37,13 +37,13 @@ def fit(history, cutoff, origin_id, config, catalog='all', measure='orders', cac
         categories=ROOT/'data/processed'/f'{dataset}_categories.parquet'
         if categories.exists():
             model_sources['category_mapping']=checksum(categories)
-        key = digest([model_sources, str(cutoff),origin_id,config,catalog,measure,row_hash,
+        key = digest([model_sources, str(cutoff),origin_id,config,catalog,measure,row_hash,fit_community,
                       checksum(snapshot) if snapshot.exists() else 'fixture'])
         path = ROOT/'results/cache'/f'{key}.pickle'
         if path.exists():
             with path.open('rb') as f:
                 return pickle.load(f)
-    model = MarketModel(history,cutoff,origin_id,config,catalog,demand_measure=measure)
+    model = MarketModel(history,cutoff,origin_id,config,catalog,demand_measure=measure,fit_community=fit_community)
     if cache:
         path.parent.mkdir(parents=True,exist_ok=True)
         with path.open('wb') as f:
