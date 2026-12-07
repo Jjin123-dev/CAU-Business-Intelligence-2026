@@ -195,7 +195,7 @@ def evaluate_market(model,target,origin,selections,experiment='primary',countrie
         row.update(selected_method='global',actual_method='global',reason='Unseen historical market; global fallback',
                    validation_orders=0,month1_orders=0,month2_orders=0,
                    evidence=json.dumps({m:{'eligible':m=='global','pooled':np.nan,'month1':np.nan,'month2':np.nan}
-                                        for m in config['strategy']['complexity']}),
+                                        for m in model.config['strategy']['complexity']}),
                    eligibility=json.dumps({'global':True,'local':False,'hybrid':False,'behavioral':False}))
         selections.loc[c]=row
     frozen = {c:json.loads(row.eligibility) for c,row in selections.iterrows()}
