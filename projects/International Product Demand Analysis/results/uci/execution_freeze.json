@@ -1,8 +1,8 @@
 {
   "command": "python -m scripts.run_evaluation --dataset uci --phase freeze",
   "exit_code": 0,
-  "runtime_seconds": 0.10596680000890046,
-  "completed_at": "2026-12-07T02:18:37.788103+00:00",
+  "runtime_seconds": 0.0758285999763757,
+  "completed_at": "2026-12-07T05:56:58.436011+00:00",
   "origins": [
     {
       "origin_id": "UCI-1",

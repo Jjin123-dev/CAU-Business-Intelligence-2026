@@ -4,7 +4,9 @@
   "config_id": "a4bd2d23663bbbf1bfa0b07ce613a739c524cbfe0de1cf381ee6cfdf8fd68c54",
   "source_checksum": "4a26e5a2ce3a680aaaabb292ad5f81313e69a43a938b3cc47ca51306191beafa",
   "fixture": false,
-  "generated_at": "2026-12-07T04:50:16.403173+00:00",
+  "generated_at": "2026-12-07T10:55:21.049386+00:00",
+  "pipeline_version": 2,
+  "pipeline_fingerprint": "5097423e0691a29254948c2d18eca4ce7a3192f5de91e1f3fa62886d433d9d7d",
   "origins": [
     {
       "origin_id": "UCI-1",
@@ -31,9 +33,9 @@
   "files": {
     "aggregate_evaluation": {
       "path": "aggregate_evaluation.parquet",
-      "sha256": "4afa03aa60011e6e60c92e9c08098eb9ea936b7e8d92590572f1422c0d771d56",
-      "bytes": 14338,
-      "rows": 1056,
+      "sha256": "691fc42d2b4a02b10fd65ecbc298d68e7ebff6f221d6a32011e980bd1af46cff",
+      "bytes": 15521,
+      "rows": 1272,
       "columns": [
         "dataset_id",
         "experiment_id",
@@ -153,6 +155,88 @@
         "experiment_id": "object"
       }
     },
+    "association_operational": {
+      "path": "association_operational.parquet",
+      "sha256": "490a4e6d1eeca6e4ca5fb141ee16552b437dc119a957dd4174b6007a3339e4dc",
+      "bytes": 24477,
+      "rows": 512,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "actual_method",
+        "k",
+        "hit_rate",
+        "recall",
+        "basket_count",
+        "total_baskets",
+        "excluded_baskets",
+        "anchor_count",
+        "historical_orders",
+        "local_eligible",
+        "fallback_rate",
+        "global_rule_fallback_rate",
+        "popularity_fill_rate",
+        "reason",
+        "catalog_id",
+        "config_id",
+        "fit_cutoff",
+        "cohort_id",
+        "rules_source_sha256"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "actual_method": "object",
+        "k": "int64",
+        "hit_rate": "float64",
+        "recall": "float64",
+        "basket_count": "int64",
+        "total_baskets": "int64",
+        "excluded_baskets": "int64",
+        "anchor_count": "int64",
+        "historical_orders": "int64",
+        "local_eligible": "bool",
+        "fallback_rate": "float64",
+        "global_rule_fallback_rate": "float64",
+        "popularity_fill_rate": "float64",
+        "reason": "object",
+        "catalog_id": "object",
+        "config_id": "object",
+        "fit_cutoff": "object",
+        "cohort_id": "object",
+        "rules_source_sha256": "object"
+      }
+    },
+    "association_stability": {
+      "path": "association_stability.parquet",
+      "sha256": "16d384be36696a8291a3ffcb770ffbd97a76bfb99509f77a01aa81993b9b76be",
+      "bytes": 6060,
+      "rows": 24,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "rule_scope",
+        "tested_rules",
+        "rules_with_future_anchor",
+        "rules_with_future_copurchase",
+        "mean_future_confidence"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "rule_scope": "object",
+        "tested_rules": "int64",
+        "rules_with_future_anchor": "int64",
+        "rules_with_future_copurchase": "int64",
+        "mean_future_confidence": "float64"
+      }
+    },
     "associations": {
       "path": "associations.parquet",
       "sha256": "f2f6fe6b771ac017cc5512e03aa8c8daea18a97db9e8b881803dacad48c87316",
@@ -201,9 +285,9 @@
     },
     "assortment_coverage": {
       "path": "assortment_coverage.parquet",
-      "sha256": "ce3604cd4721e9b6162dfa325997bccd6bd396f5b39e7667b879849aadeaf53e",
-      "bytes": 10330,
-      "rows": 270,
+      "sha256": "34b172bfa056c1b55ed3c6caa7090eebb1b7bb3096711bc2a08b3ec4daa0832a",
+      "bytes": 10641,
+      "rows": 351,
       "columns": [
         "method",
         "k",
@@ -235,10 +319,113 @@
         "experiment_id": "object"
       }
     },
-    "code_updates": {
-      "path": "code_updates.json",
-      "sha256": "0d70ffaba5e245a998ca127ef7707d8cdd62b3cb61778963b831e230c8014763",
-      "bytes": 1480
+    "availability_coverage": {
+      "path": "availability_coverage.parquet",
+      "sha256": "8cb9bbd102599c8fd87666a543d9d081f562af94065c2dc1811de538514d69c2",
+      "bytes": 8253,
+      "rows": 45,
+      "columns": [
+        "dataset_id",
+        "method",
+        "k",
+        "market_origin_cases",
+        "markets",
+        "direct_case_share",
+        "fallback_case_share",
+        "direct_order_share",
+        "fallback_order_share",
+        "total_target_orders",
+        "interpretation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "method": "object",
+        "k": "int64",
+        "market_origin_cases": "int64",
+        "markets": "int64",
+        "direct_case_share": "float64",
+        "fallback_case_share": "float64",
+        "direct_order_share": "float64",
+        "fallback_order_share": "float64",
+        "total_target_orders": "int64",
+        "interpretation": "object"
+      }
+    },
+    "budget_availability": {
+      "path": "budget_availability.parquet",
+      "sha256": "f3c1ee6adbf9e43e87d63f5e27eb4c5b4cbdff9975d0730dc5a100676f13f31e",
+      "bytes": 13293,
+      "rows": 5760,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "k",
+        "historical_orders",
+        "support_band",
+        "evaluation_order_count",
+        "actual_method",
+        "actual_k",
+        "fallback_count",
+        "method_available",
+        "fallback_activated",
+        "strict_direct"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "historical_orders": "int64",
+        "support_band": "object",
+        "evaluation_order_count": "int64",
+        "actual_method": "object",
+        "actual_k": "int64",
+        "fallback_count": "int64",
+        "method_available": "bool",
+        "fallback_activated": "bool",
+        "strict_direct": "bool"
+      }
+    },
+    "cold_start": {
+      "path": "cold_start.parquet",
+      "sha256": "3340aab65e387ac70eaef6369479ae65116ac5984be1e03640664ce18477fea7",
+      "bytes": 21373,
+      "rows": 1536,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "k",
+        "method",
+        "historical_orders",
+        "support_band",
+        "scenario",
+        "catalog_size",
+        "metric",
+        "value",
+        "numerator",
+        "denominator",
+        "evaluation_order_count"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "k": "int64",
+        "method": "object",
+        "historical_orders": "int64",
+        "support_band": "object",
+        "scenario": "object",
+        "catalog_size": "int64",
+        "metric": "object",
+        "value": "float64",
+        "numerator": "float64",
+        "denominator": "float64",
+        "evaluation_order_count": "int64"
+      }
     },
     "community_composition": {
       "path": "community_composition.parquet",
@@ -348,6 +535,11 @@
         "experiment_id": "object"
       }
     },
+    "context_completion": {
+      "path": "context_completion.json",
+      "sha256": "936f25923a767b38e6aebd315a3fe1b71a836840f2c7693f4bc7ac2d195c3bd1",
+      "bytes": 292
+    },
     "customer_distribution": {
       "path": "customer_distribution.parquet",
       "sha256": "95689e7e11153b0fdd2be0cf2ff506557ce47f18e8134da085ea55442c859d21",
@@ -364,14 +556,151 @@
     },
     "data_quality": {
       "path": "data_quality.json",
-      "sha256": "a6878101504ca216f33ed5486d14f8e7e5618f94414afb0998b561faa8a45cf0",
-      "bytes": 11455
+      "sha256": "8b247752ac1836180a94f6e8eb58b5f4d24fb38c402575f650df6637ef6d8523",
+      "bytes": 11597
+    },
+    "direct_evaluation": {
+      "path": "direct_evaluation.parquet",
+      "sha256": "636c82b9a93114da5c42ce1811d2e1c27d3474d0d3c39c246ad004f7dc628619",
+      "bytes": 78853,
+      "rows": 13336,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "config_id",
+        "catalog_id",
+        "fit_cutoff",
+        "experiment_id",
+        "country",
+        "method",
+        "k",
+        "metric",
+        "value",
+        "numerator",
+        "denominator",
+        "evaluation_order_count",
+        "partition",
+        "evaluation_period",
+        "cohort_id",
+        "eligible_market_count",
+        "actual_method",
+        "fallback_count",
+        "actual_k",
+        "support_band",
+        "historical_orders",
+        "method_available",
+        "fallback_activated",
+        "strict_direct",
+        "directly_applicable"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "config_id": "object",
+        "catalog_id": "object",
+        "fit_cutoff": "object",
+        "experiment_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "metric": "object",
+        "value": "float64",
+        "numerator": "float64",
+        "denominator": "float64",
+        "evaluation_order_count": "int64",
+        "partition": "object",
+        "evaluation_period": "object",
+        "cohort_id": "object",
+        "eligible_market_count": "float64",
+        "actual_method": "object",
+        "fallback_count": "int64",
+        "actual_k": "int64",
+        "support_band": "object",
+        "historical_orders": "int64",
+        "method_available": "bool",
+        "fallback_activated": "bool",
+        "strict_direct": "bool",
+        "directly_applicable": "bool"
+      }
+    },
+    "duplicate_demand_shift": {
+      "path": "duplicate_demand_shift.parquet",
+      "sha256": "f641d2fb8d546157e6d5574be1257e329b049e3c954cd4ab088043dc223d1307",
+      "bytes": 10499,
+      "rows": 252,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "measure",
+        "primary_total",
+        "retain_total",
+        "share_L1_shift",
+        "interpretation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "measure": "object",
+        "primary_total": "float64",
+        "retain_total": "float64",
+        "share_L1_shift": "float64",
+        "interpretation": "object"
+      }
+    },
+    "duplicate_quality": {
+      "path": "duplicate_quality.json",
+      "sha256": "ff6e50d47774ee8526707cc3b18b069a872653ac0cfbefc7e8652d2b9fbf80ec",
+      "bytes": 11612
+    },
+    "duplicate_sensitivity": {
+      "path": "duplicate_sensitivity.parquet",
+      "sha256": "1a4ffb13f058f2841e43985b1e37bdb251ba881a4927e445c43ddd0f5bf6abc2",
+      "bytes": 135229,
+      "rows": 27648,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "k",
+        "handling",
+        "demand_measure",
+        "history_lines",
+        "history_orders",
+        "target_lines",
+        "ranking_hash",
+        "metric",
+        "value",
+        "numerator",
+        "denominator",
+        "evaluation_order_count"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "handling": "object",
+        "demand_measure": "object",
+        "history_lines": "int64",
+        "history_orders": "int64",
+        "target_lines": "int64",
+        "ranking_hash": "object",
+        "metric": "object",
+        "value": "float64",
+        "numerator": "float64",
+        "denominator": "float64",
+        "evaluation_order_count": "int64"
+      }
     },
     "evaluation": {
       "path": "evaluation.parquet",
-      "sha256": "7900d2bfece26c160ddc442780bc188c3e603b44285676bb404447a17c5da611",
-      "bytes": 119061,
-      "rows": 47880,
+      "sha256": "07c54ea1f4aadcce964f95d38eef6f1e33d81889806cb86d504886084b3b85f7",
+      "bytes": 152483,
+      "rows": 62784,
       "columns": [
         "dataset_id",
         "origin_id",
@@ -421,37 +750,62 @@
     },
     "execution_analysis": {
       "path": "execution_analysis.json",
-      "sha256": "9feb56a6ce4824e4162172529b478b27c5aea79dcdf9b2c04c086a42988d1b4c",
+      "sha256": "2efe44c40a3c422781921d2720b13c880f8ac8ec9852758a018740c0a2a9e5ea",
       "bytes": 284
+    },
+    "execution_association-operational": {
+      "path": "execution_association-operational.json",
+      "sha256": "93be9dcc3e348c663f759513c8fd6b1468a33f6ea5c60558be80d9911f06f34b",
+      "bytes": 510
+    },
+    "execution_attempts": {
+      "path": "execution_attempts.json",
+      "sha256": "1021ca040f6a59d2fc142a35a3db0bf1cc3cb75b95e2733d4cdf56f1a8b3a8c7",
+      "bytes": 897
+    },
+    "execution_benchmark": {
+      "path": "execution_benchmark.json",
+      "sha256": "f22941879d78a9676147ce662ec1335d5e530fa7953b347bd3a91f050ef5825b",
+      "bytes": 469
     },
     "execution_freeze": {
       "path": "execution_freeze.json",
-      "sha256": "49c77d25e4014368ca2e843bd81e05c30bf17e863a5ba943cc85bdf84760671d",
-      "bytes": 723
+      "sha256": "cdd00ac5b15efbfb4985187b791609377e1437f0a21922c1369917539881d67f",
+      "bytes": 722
     },
     "execution_local-history": {
       "path": "execution_local-history.json",
-      "sha256": "0e7c88ebf9fa1c5dafe320550e677cdc20b23d9f695f270577d0648b3c4d7c73",
-      "bytes": 740
+      "sha256": "780982e7cc77db1c9fe1dc15a543842d38d448318de5a916f3042cf0b97ad9f9",
+      "bytes": 815
     },
     "execution_prepare": {
       "path": "execution_prepare.json",
-      "sha256": "07e559b613dbbd8da92568ce6853c72d04fe0bb20b5232d6cfcc53878ff63e28",
+      "sha256": "4190eee1d7b5df57397bece07eec180a0adbf53cfe168c07ab5515254f88c2fa",
       "bytes": 282
+    },
+    "execution_revision": {
+      "path": "execution_revision.json",
+      "sha256": "4d17678a8314bbac6a1cc848dc5aae7cf99a4cdcc6f066d0c91717d76cee651b",
+      "bytes": 346
     },
     "execution_robustness": {
       "path": "execution_robustness.json",
-      "sha256": "99684bea9f2de79d05cb7f6e4f3c5e5605bf8be3c8ffa018f9e8de4337ad4073",
-      "bytes": 726
+      "sha256": "a7c644ec9cef26f1245e32f4c74198089edfdf8e6e52b08118c41d5a412b4278",
+      "bytes": 801
     },
     "execution_test": {
       "path": "execution_test.json",
-      "sha256": "1c7b6a3ba862ee28a641076834aed9e5a1755b46e659a2cbfc915a0819a507a3",
+      "sha256": "5da3dcfd85de01ace05fa6cc69088120d90e341027b91fd15e82bbe90ea2946c",
       "bytes": 719
+    },
+    "execution_uncertainty": {
+      "path": "execution_uncertainty.json",
+      "sha256": "ad80fee064573b7af77d19ec2bc6eb562a54f55bab149d89b91dad066477772d",
+      "bytes": 462
     },
     "execution_validate": {
       "path": "execution_validate.json",
-      "sha256": "3acbf28a2d784b88ab1a949e47827d5d8bc61093f477d9ca8176f76a3015db0d",
+      "sha256": "e694e0f47a5f21ec1017a3f93ca88ab6c0558d37453aba813154e4b23084d6f1",
       "bytes": 723
     },
     "global_product_demand": {
@@ -485,11 +839,51 @@
       "sha256": "1674e4edc9d8758d5fc403f1a2c6775e23966a964d5b674a58fa1f266436a21e",
       "bytes": 896
     },
+    "greedy_comparisons": {
+      "path": "greedy_comparisons.parquet",
+      "sha256": "e88445416b854154978483466f7533f3049193fbac4c93a53dca90b33b0056cf",
+      "bytes": 9250,
+      "rows": 16,
+      "columns": [
+        "dataset_id",
+        "method",
+        "comparator",
+        "scope",
+        "k",
+        "difference",
+        "lower",
+        "upper",
+        "valid_replicates",
+        "replicates",
+        "clusters",
+        "orders",
+        "low_support",
+        "minimum_market_clusters",
+        "aggregation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "method": "object",
+        "comparator": "object",
+        "scope": "object",
+        "k": "int64",
+        "difference": "float64",
+        "lower": "float64",
+        "upper": "float64",
+        "valid_replicates": "int64",
+        "replicates": "int64",
+        "clusters": "int64",
+        "orders": "int64",
+        "low_support": "bool",
+        "minimum_market_clusters": "int64",
+        "aggregation": "object"
+      }
+    },
     "history_availability": {
       "path": "history_availability.parquet",
-      "sha256": "2d836492cbf060ba39622282e8d08eac92dab0f236b0c46bcbb629d804f847c4",
-      "bytes": 510350,
-      "rows": 113130,
+      "sha256": "851791dae64c5ef16937dd80437bf01fb6238065cb53873708079dcff2163875",
+      "bytes": 583976,
+      "rows": 136170,
       "columns": [
         "origin_id",
         "restricted_country",
@@ -551,11 +945,45 @@
         "scenario_config_id": "object"
       }
     },
+    "history_common_curves": {
+      "path": "history_common_curves.parquet",
+      "sha256": "2d6d4c0cb18da84d47bc53591c5361b6ed4e579147c927414bc0e2b8da77fd45",
+      "bytes": 8557,
+      "rows": 16,
+      "columns": [
+        "dataset_id",
+        "grid_span",
+        "n",
+        "method",
+        "mean_gain_pp",
+        "mean_seed_std_pp",
+        "negative_seed_share",
+        "market_origin_units",
+        "defined_units",
+        "markets",
+        "included_markets",
+        "interpretation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "grid_span": "object",
+        "n": "int64",
+        "method": "object",
+        "mean_gain_pp": "float64",
+        "mean_seed_std_pp": "float64",
+        "negative_seed_share": "float64",
+        "market_origin_units": "int64",
+        "defined_units": "int64",
+        "markets": "int64",
+        "included_markets": "object",
+        "interpretation": "object"
+      }
+    },
     "history_gain_summary": {
       "path": "history_gain_summary.parquet",
-      "sha256": "46a64e0571b7fa5f7a8b20ba1a528bc0e164b3861c5bc0f289607bf49bf2c95a",
-      "bytes": 165465,
-      "rows": 7680,
+      "sha256": "30df6dd1dc2e230853978223879519371850a78eff59071f8ba06153c5a756bb",
+      "bytes": 209484,
+      "rows": 9984,
       "columns": [
         "dataset_id",
         "config_id",
@@ -595,9 +1023,9 @@
     },
     "history_gains": {
       "path": "history_gains.parquet",
-      "sha256": "9885c4906a2b51cebf7c9878f7f801afc682bd06dfb430edd3693a4efd9184b1",
-      "bytes": 696232,
-      "rows": 76800,
+      "sha256": "1b7495f05cde2f1ea10043a3f35c7f55537bb2696364f1d0f0c3d9acf33fccb5",
+      "bytes": 841208,
+      "rows": 99840,
       "columns": [
         "origin_id",
         "restricted_country",
@@ -701,14 +1129,40 @@
         "experiment_id": "object"
       }
     },
+    "independent_metric_checks": {
+      "path": "independent_metric_checks.parquet",
+      "sha256": "3130aa78d543cbbddf71ee6df1c09c07efc596a0703e3206287f9110d9814e30",
+      "bytes": 5494,
+      "rows": 18,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "numerator",
+        "denominator",
+        "value",
+        "source"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "numerator": "int64",
+        "denominator": "int64",
+        "value": "float64",
+        "source": "object"
+      }
+    },
     "local_history_execution_notes": {
       "path": "local_history_execution_notes.json",
-      "sha256": "2001659ad88947a846b590698b38a1b66fd9ff2bfb9762870ccc89b55eb45a4d",
-      "bytes": 743
+      "sha256": "fefd6fe283065e2aec8d73e471f0e6918e6c94d4c9afa53f121da2c6b5a90c6c",
+      "bytes": 470
     },
     "local_history_resources": {
       "path": "local_history_resources.json",
-      "sha256": "4702b640f58b9893d277fd2b0a5098708885570464a2acba8cd95d7636fa30a9",
+      "sha256": "2ae05b3fac5d03eb4d8998c4e0fef5d58285470690cff9e875dfbf7231b94675",
       "bytes": 384
     },
     "market_history": {
@@ -849,6 +1303,36 @@
         "country": "object",
         "other_country": "object",
         "similarity": "float64"
+      }
+    },
+    "method_runtime": {
+      "path": "method_runtime.parquet",
+      "sha256": "5ec9e5efc7707024adbeb7bf0fa837eec7d02ac5eb740e31d2cd415e3e125772",
+      "bytes": 7837,
+      "rows": 90,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "method",
+        "k",
+        "seconds",
+        "fit_seconds",
+        "markets",
+        "historical_orders",
+        "catalog_size",
+        "measurement"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "method": "object",
+        "k": "int64",
+        "seconds": "float64",
+        "fit_seconds": "float64",
+        "markets": "int64",
+        "historical_orders": "int64",
+        "catalog_size": "int64",
+        "measurement": "object"
       }
     },
     "monthly": {
@@ -996,12 +1480,11 @@
     },
     "personalized_examples": {
       "path": "personalized_examples.parquet",
-      "sha256": "33825579ca7a53cd6cba539934492b7da45d5609c9bf9ad45cad3d4bc8060b30",
-      "bytes": 16250,
+      "sha256": "4c16e689760ff9b712ba589a51cec86a6fa1ad5069d7aa7f89816db42bb30873",
+      "bytes": 13657,
       "rows": 300,
       "columns": [
         "example_id",
-        "profile_products",
         "product_id",
         "product_name",
         "rank",
@@ -1017,7 +1500,6 @@
       ],
       "dtypes": {
         "example_id": "object",
-        "profile_products": "object",
         "product_id": "object",
         "product_name": "object",
         "rank": "int64",
@@ -1032,10 +1514,175 @@
         "experiment_id": "object"
       }
     },
-    "preparation_notes": {
-      "path": "preparation_notes.json",
-      "sha256": "278c06095630f68894c3ed11305efa9ea2a59c944e90c76084260dc09ee5a074",
-      "bytes": 1322
+    "policy_comparisons": {
+      "path": "policy_comparisons.parquet",
+      "sha256": "f91e0127495765056c2ee44218f45c246a58a145b3241f8d8d80e2412f869a20",
+      "bytes": 9326,
+      "rows": 20,
+      "columns": [
+        "dataset_id",
+        "method",
+        "comparator",
+        "scope",
+        "k",
+        "difference",
+        "lower",
+        "upper",
+        "valid_replicates",
+        "replicates",
+        "clusters",
+        "orders",
+        "low_support",
+        "minimum_market_clusters",
+        "aggregation"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "method": "object",
+        "comparator": "object",
+        "scope": "object",
+        "k": "int64",
+        "difference": "float64",
+        "lower": "float64",
+        "upper": "float64",
+        "valid_replicates": "int64",
+        "replicates": "int64",
+        "clusters": "int64",
+        "orders": "int64",
+        "low_support": "bool",
+        "minimum_market_clusters": "int64",
+        "aggregation": "object"
+      }
+    },
+    "policy_decisions": {
+      "path": "policy_decisions.parquet",
+      "sha256": "a863baa3bbe4f8ce691f43d95ad9402a1ab7eab44ff1d982bc22bcc92ae1b35b",
+      "bytes": 13761,
+      "rows": 256,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "policy",
+        "selected_method",
+        "reason",
+        "historical_orders",
+        "support_band",
+        "validation_orders",
+        "evidence",
+        "fit_cutoff"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "policy": "object",
+        "selected_method": "object",
+        "reason": "object",
+        "historical_orders": "int64",
+        "support_band": "object",
+        "validation_orders": "int64",
+        "evidence": "object",
+        "fit_cutoff": "object"
+      }
+    },
+    "policy_evidence": {
+      "path": "policy_evidence.parquet",
+      "sha256": "290abd026e5d28cf9d4c07db1be29566be589cf77e2c8cd84509522223f93d23",
+      "bytes": 11774,
+      "rows": 256,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "historical_orders",
+        "support_band",
+        "fit_cutoff",
+        "raw_gain",
+        "shrunk_gain",
+        "standard_error",
+        "clusters",
+        "orders",
+        "shrinkage_weight",
+        "eligible"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "historical_orders": "int64",
+        "support_band": "object",
+        "fit_cutoff": "object",
+        "raw_gain": "float64",
+        "shrunk_gain": "float64",
+        "standard_error": "float64",
+        "clusters": "int64",
+        "orders": "int64",
+        "shrinkage_weight": "float64",
+        "eligible": "bool"
+      }
+    },
+    "policy_regret": {
+      "path": "policy_regret.parquet",
+      "sha256": "72e880c29c6dbaf3c2d5851335951258b5f7a2dae183508600ffed560dd04d11",
+      "bytes": 25950,
+      "rows": 2304,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "config_id",
+        "catalog_id",
+        "fit_cutoff",
+        "experiment_id",
+        "country",
+        "method",
+        "k",
+        "metric",
+        "value",
+        "numerator",
+        "denominator",
+        "evaluation_order_count",
+        "partition",
+        "evaluation_period",
+        "cohort_id",
+        "eligible_market_count",
+        "actual_method",
+        "fallback_count",
+        "actual_k",
+        "support_band",
+        "historical_orders",
+        "oracle_value",
+        "regret_pp"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "config_id": "object",
+        "catalog_id": "object",
+        "fit_cutoff": "object",
+        "experiment_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "metric": "object",
+        "value": "float64",
+        "numerator": "float64",
+        "denominator": "float64",
+        "evaluation_order_count": "int64",
+        "partition": "object",
+        "evaluation_period": "object",
+        "cohort_id": "object",
+        "eligible_market_count": "float64",
+        "actual_method": "object",
+        "fallback_count": "int64",
+        "actual_k": "int64",
+        "support_band": "object",
+        "historical_orders": "int64",
+        "oracle_value": "float64",
+        "regret_pp": "float64"
+      }
     },
     "product_demand": {
       "path": "product_demand.parquet",
@@ -1085,8 +1732,8 @@
     },
     "protocol": {
       "path": "protocol.json",
-      "sha256": "c3d18bc8adf8c5875dfeaa7fc0bb6d07eb785966359e9a841d1ffa5ae68f580d",
-      "bytes": 10597
+      "sha256": "f33dbba437b00f682bb6ebdbca352663b9b33bbd62d587dff49567823aa4d2d1",
+      "bytes": 13722
     },
     "provenance": {
       "path": "provenance.json",
@@ -1095,9 +1742,9 @@
     },
     "ranking_diagnostics": {
       "path": "ranking_diagnostics.parquet",
-      "sha256": "3ab4b46d8fff01353fd0d79c2ea342fec37cfbc394cfc912ca5ea7d26aabdf91",
-      "bytes": 25472,
-      "rows": 7500,
+      "sha256": "2b5a19921529865ff956425a92d1fdf437123f97daf8d1fec798688049f62143",
+      "bytes": 28708,
+      "rows": 9984,
       "columns": [
         "dataset_id",
         "origin_id",
@@ -1143,9 +1790,9 @@
     },
     "recommendations": {
       "path": "recommendations.parquet",
-      "sha256": "f015924822e6353fdf5f855dc3f13fd7e368c2a21ca6b98a95a11a0c32383b29",
-      "bytes": 620424,
-      "rows": 62500,
+      "sha256": "ec98cbc1b3d487cea5188e40a5c39bff7879246b995307879b85a3e82e3e902b",
+      "bytes": 822343,
+      "rows": 83200,
       "columns": [
         "dataset_id",
         "origin_id",
@@ -1209,14 +1856,258 @@
     },
     "reproducibility": {
       "path": "reproducibility.json",
-      "sha256": "51468ac7d5b63ece9e9bc72d676e10f9330ad1b0e674e9d69d89368626a5e64d",
-      "bytes": 9437
+      "sha256": "113648a95c8d1f5b2d4c542db5537191f08d9099fc8a5a985f1d7efe54c9815a",
+      "bytes": 14226
+    },
+    "revision_evaluation": {
+      "path": "revision_evaluation.parquet",
+      "sha256": "a00713dd41350a95c6227ea30f564353ddc42551bd7026773948363fb83e50bf",
+      "bytes": 83696,
+      "rows": 24576,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "config_id",
+        "catalog_id",
+        "fit_cutoff",
+        "experiment_id",
+        "country",
+        "method",
+        "k",
+        "metric",
+        "value",
+        "numerator",
+        "denominator",
+        "evaluation_order_count",
+        "partition",
+        "evaluation_period",
+        "cohort_id",
+        "eligible_market_count",
+        "actual_method",
+        "fallback_count",
+        "actual_k",
+        "support_band",
+        "historical_orders"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "config_id": "object",
+        "catalog_id": "object",
+        "fit_cutoff": "object",
+        "experiment_id": "object",
+        "country": "object",
+        "method": "object",
+        "k": "int64",
+        "metric": "object",
+        "value": "float64",
+        "numerator": "float64",
+        "denominator": "float64",
+        "evaluation_order_count": "int64",
+        "partition": "object",
+        "evaluation_period": "object",
+        "cohort_id": "object",
+        "eligible_market_count": "float64",
+        "actual_method": "object",
+        "fallback_count": "int64",
+        "actual_k": "int64",
+        "support_band": "object",
+        "historical_orders": "int64"
+      }
+    },
+    "revision_period_summary": {
+      "path": "revision_period_summary.parquet",
+      "sha256": "218081dc432896d150fcaec4a2b31ded53c482a3297b973e84d70c970c40c4d1",
+      "bytes": 69348,
+      "rows": 8832,
+      "columns": [
+        "dataset_id",
+        "scope",
+        "method",
+        "k",
+        "metric",
+        "aggregation",
+        "value",
+        "markets",
+        "numerator",
+        "denominator",
+        "origin_id"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "scope": "object",
+        "method": "object",
+        "k": "int64",
+        "metric": "object",
+        "aggregation": "object",
+        "value": "float64",
+        "markets": "int64",
+        "numerator": "float64",
+        "denominator": "float64",
+        "origin_id": "object"
+      }
+    },
+    "revision_protocol": {
+      "path": "revision_protocol.json",
+      "sha256": "273c5ffd20d5232980db994b77627cf95bf1928e16ee8c6a8e7cc1973b577598",
+      "bytes": 1253
+    },
+    "revision_recommendations": {
+      "path": "revision_recommendations.parquet",
+      "sha256": "ae072001cbfb3c130444fa7e85f30b54d84b07704ae91bc53503da8644fafa78",
+      "bytes": 132755,
+      "rows": 12800,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "product_id",
+        "product_name",
+        "rank",
+        "score",
+        "historical_support",
+        "local_support",
+        "local_penetration",
+        "global_penetration",
+        "local_lift",
+        "historical_value",
+        "fit_cutoff",
+        "catalog_id",
+        "requested_k",
+        "actual_k",
+        "actual_method",
+        "fallback_reason",
+        "fallback",
+        "shortfall",
+        "marginal_gain",
+        "community_score",
+        "hybrid_score",
+        "q",
+        "hybrid_config",
+        "config_id"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "product_id": "object",
+        "product_name": "object",
+        "rank": "int64",
+        "score": "float64",
+        "historical_support": "float64",
+        "local_support": "float64",
+        "local_penetration": "float64",
+        "global_penetration": "float64",
+        "local_lift": "float64",
+        "historical_value": "float64",
+        "fit_cutoff": "object",
+        "catalog_id": "object",
+        "requested_k": "int64",
+        "actual_k": "int64",
+        "actual_method": "object",
+        "fallback_reason": "object",
+        "fallback": "bool",
+        "shortfall": "bool",
+        "marginal_gain": "float64",
+        "community_score": "float64",
+        "hybrid_score": "float64",
+        "q": "float64",
+        "hybrid_config": "object",
+        "config_id": "object"
+      }
+    },
+    "revision_summary": {
+      "path": "revision_summary.parquet",
+      "sha256": "b8eec8655151e8f66e8856d6ee55af6030cb7da92c8ec4cca2693e7ceb757c3e",
+      "bytes": 29428,
+      "rows": 3072,
+      "columns": [
+        "dataset_id",
+        "scope",
+        "method",
+        "k",
+        "metric",
+        "aggregation",
+        "value",
+        "markets",
+        "numerator",
+        "denominator"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "scope": "object",
+        "method": "object",
+        "k": "int64",
+        "metric": "object",
+        "aggregation": "object",
+        "value": "float64",
+        "markets": "int64",
+        "numerator": "float64",
+        "denominator": "float64"
+      }
+    },
+    "revision_uncertainty": {
+      "path": "revision_uncertainty.parquet",
+      "sha256": "0da31c41e2576a9fa393ab9373f871452fdc8d699d215a354abe136f4c59890b",
+      "bytes": 16242,
+      "rows": 120,
+      "columns": [
+        "dataset_id",
+        "method",
+        "scope",
+        "k",
+        "origin_id",
+        "cluster_robust_se",
+        "difference",
+        "lower",
+        "upper",
+        "valid_replicates",
+        "replicates",
+        "clusters",
+        "orders",
+        "low_support",
+        "minimum_market_clusters",
+        "aggregation",
+        "family_size",
+        "simultaneous_lower",
+        "simultaneous_upper",
+        "interval_note"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "method": "object",
+        "scope": "object",
+        "k": "int64",
+        "origin_id": "object",
+        "cluster_robust_se": "float64",
+        "difference": "float64",
+        "lower": "float64",
+        "upper": "float64",
+        "valid_replicates": "int64",
+        "replicates": "int64",
+        "clusters": "int64",
+        "orders": "int64",
+        "low_support": "bool",
+        "minimum_market_clusters": "int64",
+        "aggregation": "object",
+        "family_size": "int64",
+        "simultaneous_lower": "float64",
+        "simultaneous_upper": "float64",
+        "interval_note": "object"
+      }
+    },
+    "revision_verification": {
+      "path": "revision_verification.json",
+      "sha256": "9bb31e661158a404d862fff71b082ab2a9b15b0becb471dbc99089a33c7d6e35",
+      "bytes": 587
     },
     "robustness": {
       "path": "robustness.parquet",
-      "sha256": "74644a6253eac0457c856156d7129e47f83cc9893c9361d81f1e7b101c58ac7e",
-      "bytes": 328053,
-      "rows": 208812,
+      "sha256": "18651e8a355d3f1572be92d86dd87299f8f1937444aba41d69c3446a4f41fe7a",
+      "bytes": 411411,
+      "rows": 273096,
       "columns": [
         "dataset_id",
         "origin_id",
@@ -1287,9 +2178,9 @@
     },
     "selection": {
       "path": "selection.parquet",
-      "sha256": "3117058b10dcdecdc2a11406820dc125d68eab0e1c6f3843f7ba8d2afb4496fd",
-      "bytes": 24790,
-      "rows": 250,
+      "sha256": "52581ba749b5c23601816666bb2a2f5627f0b993c94d30341dcf60c897ba005b",
+      "bytes": 24240,
+      "rows": 256,
       "columns": [
         "selected_method",
         "actual_method",
@@ -1403,6 +2294,36 @@
         "experiment_id": "object"
       }
     },
+    "similarity_neighbors": {
+      "path": "similarity_neighbors.parquet",
+      "sha256": "14286645c0a1c010d3e0247ef4ed380bbb536a82363fab548d5ad5d83f56ef67",
+      "bytes": 14919,
+      "rows": 378,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "donor",
+        "similarity",
+        "shrunk_weight",
+        "historical_orders",
+        "donor_orders",
+        "fit_cutoff"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "donor": "object",
+        "similarity": "float64",
+        "shrunk_weight": "float64",
+        "historical_orders": "int64",
+        "donor_orders": "int64",
+        "fit_cutoff": "object"
+      }
+    },
     "similarity_over_time": {
       "path": "similarity_over_time.parquet",
       "sha256": "3cda9f9b22591c035854dda3153276de360cd01401a4587330ae44ca26105060",
@@ -1421,6 +2342,62 @@
         "other_country": "object",
         "similarity": "float64",
         "period": "object"
+      }
+    },
+    "similarity_stability": {
+      "path": "similarity_stability.parquet",
+      "sha256": "119ef1ac58daaedf2abf9915f91f534df3936e11efa236f3491c57682b9ee1cc",
+      "bytes": 5190,
+      "rows": 83,
+      "columns": [
+        "dataset_id",
+        "country",
+        "method",
+        "earlier_origin",
+        "later_origin",
+        "neighbor_jaccard",
+        "common_donors"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "country": "object",
+        "method": "object",
+        "earlier_origin": "object",
+        "later_origin": "object",
+        "neighbor_jaccard": "float64",
+        "common_donors": "int64"
+      }
+    },
+    "strategy_availability": {
+      "path": "strategy_availability.parquet",
+      "sha256": "f36dd1a341a380aeb9624e617b6123ad4bd875db8154cfb74350a70a417c4910",
+      "bytes": 9260,
+      "rows": 1152,
+      "columns": [
+        "dataset_id",
+        "origin_id",
+        "country",
+        "method",
+        "historical_orders",
+        "support_band",
+        "test_orders",
+        "directly_applicable",
+        "fallback",
+        "actual_method",
+        "reason"
+      ],
+      "dtypes": {
+        "dataset_id": "object",
+        "origin_id": "object",
+        "country": "object",
+        "method": "object",
+        "historical_orders": "int64",
+        "support_band": "object",
+        "test_orders": "int64",
+        "directly_applicable": "bool",
+        "fallback": "bool",
+        "actual_method": "object",
+        "reason": "object"
       }
     },
     "temporal_changes": {
@@ -1447,9 +2424,9 @@
     },
     "threshold_sensitivity": {
       "path": "threshold_sensitivity.parquet",
-      "sha256": "d2d1f31252bf7ed2b77ec4ce09c7ac0c9554914e49bc3c6f7cf6e2b2752510b6",
-      "bytes": 27167,
-      "rows": 6000,
+      "sha256": "da65749e2e2cbcebe3f606ec491e0b51b928028cb3de7856985b36b0180602cc",
+      "bytes": 27265,
+      "rows": 6144,
       "columns": [
         "dataset_id",
         "origin_id",
@@ -1499,9 +2476,9 @@
     },
     "uncertainty": {
       "path": "uncertainty.parquet",
-      "sha256": "387a0f59e630b2af7ec58172cc6fe1ce8f17f8a5faf83ea737b9ca5360757a40",
-      "bytes": 10114,
-      "rows": 326,
+      "sha256": "2056a1e080ba040693af7766b8192d9156b22461325384b6e9f7cc26fe9bb898",
+      "bytes": 12359,
+      "rows": 860,
       "columns": [
         "dataset_id",
         "origin_id",
@@ -1515,6 +2492,7 @@
         "clusters",
         "orders",
         "low_support",
+        "minimum_market_clusters",
         "aggregation"
       ],
       "dtypes": {
@@ -1530,6 +2508,7 @@
         "clusters": "int64",
         "orders": "int64",
         "low_support": "bool",
+        "minimum_market_clusters": "int64",
         "aggregation": "object"
       }
     },
@@ -1581,7 +2560,7 @@
     },
     "verification": {
       "path": "verification.json",
-      "sha256": "e0670720e1ada81b743a485a0176104c65efcd0a0f4db554459a3f24f3f9f10e",
+      "sha256": "aab45d66cf837b61260cd5fa5bb78dfa021655b85e50bd5bdf7a44139613cb05",
       "bytes": 683
     },
     "volume_sensitivity": {

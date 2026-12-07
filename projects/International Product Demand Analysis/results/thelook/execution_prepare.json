@@ -1,9 +1,9 @@
 {
-  "command": "python -m scripts.prepare_data --dataset thelook --start 2024-12-01 --end 2026-12-01",
-  "started_at_utc": "2026-12-06T15:29:34.270306+00:00",
+  "command": "python -m scripts.prepare_data --dataset thelook --local-source <local-source>",
+  "started_at_utc": "2026-12-07T05:38:08.666161+00:00",
   "dataset_id": "thelook",
   "exit_code": 0,
-  "outcome": "blocked",
-  "runtime_seconds": 3.245980600011535,
-  "finished_at_utc": "2026-12-06T15:29:37.515842+00:00"
+  "outcome": "available",
+  "runtime_seconds": 49.34130099997856,
+  "finished_at_utc": "2026-12-07T05:38:58.007556+00:00"
 }

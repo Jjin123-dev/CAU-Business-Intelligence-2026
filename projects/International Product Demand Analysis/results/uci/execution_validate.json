@@ -1,8 +1,8 @@
 {
   "command": "python -m scripts.run_evaluation --dataset uci --phase validate",
   "exit_code": 0,
-  "runtime_seconds": 665.9067300999886,
-  "completed_at": "2026-12-07T00:05:19.660505+00:00",
+  "runtime_seconds": 47.08468069997616,
+  "completed_at": "2026-12-07T05:47:02.559514+00:00",
   "origins": [
     {
       "origin_id": "UCI-1",

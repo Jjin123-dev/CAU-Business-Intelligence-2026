@@ -1,9 +1,9 @@
 {
-  "requested_workers": 3,
-  "actual_workers": 3,
-  "available_bytes_at_start": 7264268288,
+  "requested_workers": 2,
+  "actual_workers": 2,
+  "available_bytes_at_start": 5597851648,
   "reserved_bytes_per_worker": 2147483648,
-  "feasible_remaining_cells": 420,
+  "feasible_remaining_cells": 635,
   "infeasible_cells": 0,
   "sizes": [
     50,

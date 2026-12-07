@@ -11,6 +11,7 @@
     "Customer ID",
     "Country"
   ],
+  "exact_duplicate_lines_detected": 34335,
   "exact_duplicate_lines_removed": 34335,
   "duplicate_policy": "Drop exact duplicate original eight-field rows across and within both sheets, keeping the first occurrence.",
   "duplicates_by_sheet": {
@@ -492,5 +493,7 @@
   },
   "repeated_order_product_lines": 11304,
   "repeated_pair_policy": "Retain non-identical paid lines for value and quantity; binary baskets and popularity deduplicate order/product pairs.",
-  "is_fixture": false
+  "is_fixture": false,
+  "within_sheet_duplicate_lines_detected": 12133,
+  "cross_sheet_duplicate_lines_detected": 22202
 }
